@@ -1,0 +1,16 @@
+name: Require noindex
+
+on:
+  pull_request:
+  push:
+    branches: ["main"]
+
+jobs:
+  noindex:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Every HTML page has noindex, nofollow
+        run: python3 .github/scripts/check_noindex.py

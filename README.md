@@ -2,6 +2,16 @@
 
 Production-quality homepage redesign concepts for prospective hotel clients.
 
+## Search engines
+
+These pages are client previews on GitHub Pages. Nothing here should be indexed. Every HTML page — homepages, nested pages, and 404 pages — needs this in `<head>`:
+
+```html
+<meta name="robots" content="noindex, nofollow">
+```
+
+Keep the tag when you add a concept. Do not remove it at launch; a public launch copy belongs on the client's own site, not in this repo. `.github/scripts/check_noindex.py` fails CI when any HTML file is missing it. There is no `bofilltech.github.io` user site, so a `robots.txt` in this repo is not the host-root file crawlers read.
+
 ## Concept Tracker
 
 | # | Property | Location | URL | Live Concept | Layout Style | Fonts | Date |
