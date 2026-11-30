@@ -128,23 +128,19 @@
     show(0, false);
   }
 
-  /* Preview forms: nothing is sent; show a confirmation */
-  Array.prototype.forEach.call(doc.querySelectorAll('.js-preview-form'), function (form) {
+  /* Quote, contact and review forms: validate, then let the browser post */
+  Array.prototype.forEach.call(doc.querySelectorAll('.js-form, [data-quote-form]'), function (form) {
     form.addEventListener('submit', function (e) {
-      e.preventDefault();
       var fields = Array.prototype.filter.call(form.querySelectorAll('input, select, textarea'), function (i) { return i.name !== 'website'; });
       var bad = fields.filter(function (i) { return !check(i); });
-      if (bad.length) {
-        var st = bad[0].closest('.step');
-        if (st && !st.classList.contains('is-active') && qf) {
-          var idx = Array.prototype.indexOf.call(form.querySelectorAll('.step'), st);
-          form.querySelectorAll('.step').forEach(function (s, i) { s.classList.toggle('is-active', i === idx); });
-        }
-        bad[0].focus(); if (bad[0].reportValidity) bad[0].reportValidity();
-        return;
+      if (!bad.length) return;
+      e.preventDefault();
+      var st = bad[0].closest('.step');
+      if (st && !st.classList.contains('is-active') && qf) {
+        var idx = Array.prototype.indexOf.call(form.querySelectorAll('.step'), st);
+        form.querySelectorAll('.step').forEach(function (s, i) { s.classList.toggle('is-active', i === idx); });
       }
-      var status = form.querySelector('[data-form-status]');
-      if (status) { status.hidden = false; status.setAttribute('tabindex', '-1'); status.focus(); }
+      bad[0].focus(); if (bad[0].reportValidity) bad[0].reportValidity();
     });
   });
 
