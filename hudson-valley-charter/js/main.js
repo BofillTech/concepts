@@ -152,7 +152,7 @@
       var n = parseInt(pax.value, 10); var heavy = bags.value === 'heavy';
       if (!n || n < 1) { out.textContent = 'Enter your passenger count to see a suggested vehicle.'; return; }
       var msg;
-      if (n <= 14 && !heavy) msg = 'Suggested: our 14-passenger Mercedes-Benz Sprinter.' + (n <= 13 ? ' Celebrating? Ask about our 13-passenger Party Sprinter.' : '');
+      if (n <= 14 && !heavy) msg = 'Suggested: our 14-passenger Mercedes-Benz Sprinter.' + (n <= 13 ? ' Celebrating? See our 13-passenger Party Sprinter, for proms, birthdays and nights out.' : '');
       else if (n <= 24 && !heavy) msg = 'Suggested: our 24-passenger minibus.';
       else if (n <= 40) msg = 'Suggested: our 40-passenger midsize coach, with under-floor luggage bays.';
       else if (n <= 56) msg = 'Suggested: our 56-passenger motor coach, with a restroom and large luggage bays.';
