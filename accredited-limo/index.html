@@ -301,26 +301,41 @@
       </div>
       <form class="quote" id="quick-quote" action="get-a-quote/" method="get" aria-labelledby="quick-quote-title">
         <h2 class="quote__title" id="quick-quote-title">Get an instant quote</h2>
-        <input type="hidden" name="service" value="airport">
         <div class="quote__fields">
-          <div class="field field--wide">
-            <label class="field__label" for="quick-quote-pickup">Pickup</label>
-            <input class="field__input" id="quick-quote-pickup" name="pickup" type="text" autocomplete="street-address" placeholder="Address, airport or FBO" value="">
+          <div class="field field--span">
+            <label class="field__label" for="quick-quote-service">Service type <span class="field__req" aria-hidden="true">*</span></label>
+            <select class="field__input" id="quick-quote-service" name="service" required autocomplete="off">
+              <option value="">Select a service</option>
+              <option value="airport">Airport transfer</option>
+              <option value="corporate">Corporate or executive travel</option>
+              <option value="hourly">Hourly or as-directed</option>
+              <option value="aviation">Private aviation (FBO)</option>
+              <option value="roadshow">Roadshow</option>
+              <option value="group">Group transportation</option>
+              <option value="event">Gala or private event</option>
+              <option value="wedding">Wedding</option>
+              <option value="coach">Coach charter</option>
+              <option value="other">Something else</option>
+            </select>
           </div>
           <div class="field field--wide">
-            <label class="field__label" for="quick-quote-dropoff">Drop-off</label>
-            <input class="field__input" id="quick-quote-dropoff" name="dropoff" type="text" placeholder="Address, airport or FBO" value="">
+            <label class="field__label" for="quick-quote-pickup">Pickup <span class="field__req" aria-hidden="true">*</span></label>
+            <input class="field__input" id="quick-quote-pickup" name="pickup" type="text" autocomplete="section-pickup street-address" autocapitalize="words" spellcheck="false" placeholder="Address, airport or FBO" required>
+          </div>
+          <div class="field field--wide">
+            <label class="field__label" for="quick-quote-dropoff">Drop-off <span class="field__req" aria-hidden="true">*</span></label>
+            <input class="field__input" id="quick-quote-dropoff" name="dropoff" type="text" autocomplete="section-dropoff street-address" autocapitalize="words" spellcheck="false" placeholder="Address, airport or FBO" required>
           </div>
           <div class="field">
-            <label class="field__label" for="quick-quote-date">Date</label>
-            <input class="field__input" id="quick-quote-date" name="date" type="date">
+            <label class="field__label" for="quick-quote-date">Date <span class="field__req" aria-hidden="true">*</span></label>
+            <input class="field__input" id="quick-quote-date" name="date" type="date" required>
           </div>
           <div class="field">
-            <label class="field__label" for="quick-quote-time">Pickup time</label>
-            <input class="field__input" id="quick-quote-time" name="time" type="time" step="900">
+            <label class="field__label" for="quick-quote-time">Pickup time <span class="field__req" aria-hidden="true">*</span></label>
+            <input class="field__input" id="quick-quote-time" name="time" type="time" step="900" required>
           </div>
         </div>
-        <button class="btn btn--primary btn--block" type="submit">Get an Instant Quote</button>
+        <button class="btn btn--primary btn--block" type="submit">Get a Quote</button>
         <p class="quote__note">Prefer to talk it through? <strong>Call dispatch at <a class="js-call" href="tel:+19147259444" data-number="914-725-9444">914-725-9444</a>, any hour.</strong></p>
       </form>
     </div>
