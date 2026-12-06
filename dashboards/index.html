@@ -285,7 +285,18 @@
   .aispend-hist{ margin-top:12px; font-size:0.8rem; color:var(--text-dim); border-top:1px solid var(--border-soft); padding-top:10px; display:flex; flex-wrap:wrap; gap:6px 18px; }
   .aispend-hist b{ color:var(--text); font-weight:600; }
   .aispend-note{ margin-top:8px; font-size:0.72rem; color:var(--text-faint); }
-  @media (max-width:640px){ .aispend-big{ grid-template-columns:1fr; } .aispend-val{ font-size:1.5rem; } }
+  .aispend-left{ margin-top:14px; padding-top:12px; border-top:1px solid var(--border-soft); }
+  .aispend-left-head{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:8px; }
+  .aispend-left-head h3{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:0.9rem; margin:0; }
+  .aispend-left-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .aispend-left .aispend-val{ font-size:1.25rem; }
+  .aispend-bar{ height:6px; background:var(--border); border-radius:99px; overflow:hidden; margin:8px 0 6px; }
+  .aispend-bar > span{ display:block; height:100%; background:var(--accent); border-radius:99px; }
+  .aispend-tile.low{ border-color:#E8C4BD; background:rgba(180,50,30,0.06); }
+  .aispend-tile.low .aispend-val, .aispend-tile.low .aispend-label{ color:#B4321E; }
+  .aispend-tile.low .aispend-bar > span{ background:#B4321E; }
+  .aispend-placeholder{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:1.05rem; color:var(--text-dim); margin:2px 0; }
+  @media (max-width:640px){ .aispend-big, .aispend-left-grid{ grid-template-columns:1fr; } .aispend-val{ font-size:1.5rem; } .aispend-left .aispend-val{ font-size:1.25rem; } }
 
   @media (prefers-reduced-motion: reduce){
     a.card, a.qlink{ transition: none; }
@@ -309,6 +320,13 @@
       <span class="aispend-meta" id="aispend-meta">Loading…</span>
     </div>
     <div class="aispend-big" id="aispend-big"></div>
+    <div class="aispend-left" id="aispend-left" hidden>
+      <div class="aispend-left-head">
+        <h3>What&rsquo;s left</h3>
+        <span class="aispend-meta" id="aispend-left-asof"></span>
+      </div>
+      <div class="aispend-left-grid" id="aispend-left-grid"></div>
+    </div>
     <div class="aispend-hist" id="aispend-hist"></div>
     <div class="aispend-note">Month-to-date, from Stripe receipt emails (Claude includes sales tax). Monthly totals only. "—" = before receipts start. Refreshed manually; see the updated time above.</div>
   </section>
@@ -711,13 +729,74 @@
       });
   });
 
-  // AI spend strip: reads ai-spend.json (monthly totals only; no receipt details are published).
+  // AI spend strip: reads ai-spend.json (monthly totals + leftover snapshot; no receipt details are published).
   (function(){
     const meta = document.getElementById("aispend-meta"), big = document.getElementById("aispend-big"), hist = document.getElementById("aispend-hist");
+    const leftWrap = document.getElementById("aispend-left"), leftGrid = document.getElementById("aispend-left-grid"), leftAsof = document.getElementById("aispend-left-asof");
     if (!meta) return;
     const usd = n => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const mname = (k, long) => new Date(k + "-15T12:00:00").toLocaleString("en-US", { month: long ? "long" : "short", year: long ? "numeric" : undefined });
     const tile = (label, v, sub, cls) => `<div class="aispend-tile ${cls||""}"><div class="aispend-label">${label}</div><div class="aispend-val">${v}</div><div class="aispend-sub">${sub}</div></div>`;
+    const pct1 = n => Number(n.toFixed(1)).toLocaleString("en-US", { maximumFractionDigits: 1 });
+    function formatReset(iso){
+      const d = new Date(iso);
+      if (isNaN(d)) return "";
+      const parts = new Intl.DateTimeFormat("en-US", { weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit", hour12:true, timeZone:"America/New_York" }).formatToParts(d);
+      const g = t => parts.find(p => p.type === t)?.value || "";
+      return `resets ${g("weekday")} ${g("month")} ${g("day")}, ${g("hour")}:${g("minute")} ${g("dayPeriod")} ET`;
+    }
+    function countdown(iso){
+      const ms = new Date(iso) - Date.now();
+      if (isNaN(ms)) return "";
+      if (ms <= 0) return "reset is due";
+      const h = Math.floor(ms / 3600000), d = Math.floor(h / 24), rh = h % 24;
+      if (d > 0) return `${d}d ${rh}h left`;
+      const m = Math.floor((ms % 3600000) / 60000);
+      return `${h}h ${m}m left`;
+    }
+    function renderLeft(d, combined){
+      if (!leftWrap || !leftGrid) return;
+      const u = d.usage;
+      if (!u){ leftWrap.hidden = true; return; }
+      leftWrap.hidden = false;
+      const asOf = (u.asOf || "").replace(/\s*ET\s*$/i, "").trim();
+      leftAsof.textContent = asOf ? `as of ${asOf} ET` : "";
+      let weekly = "";
+      if (typeof u.weeklyUsedPct === "number"){
+        const leftPct = Math.max(0, Math.min(100, 100 - u.weeklyUsedPct));
+        const low = leftPct < 10 ? " low" : "";
+        const reset = u.resetsAt ? formatReset(u.resetsAt) : "";
+        const cd = u.resetsAt ? countdown(u.resetsAt) : "";
+        const bits = [];
+        if (u.plan) bits.push(u.plan + " plan");
+        if (u.sharedWithOtherApps) bits.push("shared with other apps");
+        weekly = `<div class="aispend-tile${low}" data-reset="${u.resetsAt || ""}"><div class="aispend-label">Grok weekly limit</div><div class="aispend-val">${pct1(leftPct)}% left</div><div class="aispend-bar" aria-hidden="true"><span style="width:${leftPct}%"></span></div><div class="aispend-sub"><span class="aispend-reset">${[reset, cd].filter(Boolean).join(" · ")}</span>${bits.length ? "<br>" + bits.join(" · ") : ""}</div></div>`;
+      }
+      let credits = "";
+      if (typeof u.creditsLeft === "number"){
+        credits = tile("Grok additional credits", usd(u.creditsLeft), "Used only after the weekly limit runs out", "");
+      }
+      let budget = "";
+      if (typeof d.monthlyBudget === "number"){
+        const rem = d.monthlyBudget - combined;
+        const leftPct = d.monthlyBudget > 0 ? Math.max(0, (rem / d.monthlyBudget) * 100) : 0;
+        const low = leftPct < 10 ? "low" : "";
+        const sub = `${pct1(Math.max(0, leftPct))}% of ${usd(d.monthlyBudget)} left this month`;
+        budget = `<div class="aispend-tile ${low}"><div class="aispend-label">Monthly budget</div><div class="aispend-val">${usd(rem)}</div><div class="aispend-sub">${sub}</div></div>`;
+      } else {
+        budget = `<div class="aispend-tile"><div class="aispend-label">Monthly budget</div><div class="aispend-placeholder">Set a budget</div><div class="aispend-sub">Not set yet</div></div>`;
+      }
+      leftGrid.innerHTML = weekly + credits + budget;
+    }
+    function tickCountdowns(){
+      document.querySelectorAll("#aispend-left [data-reset]").forEach(el => {
+        const iso = el.getAttribute("data-reset");
+        const node = el.querySelector(".aispend-reset");
+        if (!iso || !node) return;
+        const reset = formatReset(iso), cd = countdown(iso);
+        node.textContent = [reset, cd].filter(Boolean).join(" · ");
+      });
+    }
     fetch("ai-spend.json?t=" + Date.now())
       .then(r => { if (!r.ok) throw new Error("bad response"); return r.json(); })
       .then(d => {
@@ -730,6 +809,8 @@
           tile("Grok", g ? usd(g.total) : "no receipts found", g ? sub(g) : "", "") +
           tile("Claude", c ? usd(c.total) : "no receipts found", c ? sub(c) : "", "") +
           tile("Combined", usd(total), `${nCharges} charge${nCharges === 1 ? "" : "s"}`, "total");
+        renderLeft(d, total);
+        setInterval(tickCountdowns, 60000);
         hist.innerHTML = d.months.slice(1).map(m => {
           const gv = m.grok ? usd(m.grok.total) : "—", cv = m.claude ? usd(m.claude.total) : "—";
           return `<span><b>${mname(m.month)}</b> Grok ${gv} · Claude ${cv}</span>`;
