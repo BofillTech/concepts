@@ -270,6 +270,23 @@
     color: var(--text-faint);
   }
 
+
+  /* AI spend strip */
+  .aispend{ background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin: -24px 0 40px; }
+  .aispend-head{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+  .aispend-head h2{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:1.05rem; margin:0; }
+  .aispend-meta{ font-size:0.75rem; color:var(--text-faint); }
+  .aispend-big{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .aispend-tile{ background:var(--bg); border:1px solid var(--border-soft); border-radius:10px; padding:12px 14px; }
+  .aispend-tile.total{ border-color: var(--accent); background: var(--accent-dim); }
+  .aispend-label{ font-size:0.74rem; font-weight:600; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.04em; }
+  .aispend-val{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:1.7rem; letter-spacing:-0.02em; margin:2px 0; }
+  .aispend-sub{ font-size:0.74rem; color:var(--text-faint); }
+  .aispend-hist{ margin-top:12px; font-size:0.8rem; color:var(--text-dim); border-top:1px solid var(--border-soft); padding-top:10px; display:flex; flex-wrap:wrap; gap:6px 18px; }
+  .aispend-hist b{ color:var(--text); font-weight:600; }
+  .aispend-note{ margin-top:8px; font-size:0.72rem; color:var(--text-faint); }
+  @media (max-width:640px){ .aispend-big{ grid-template-columns:1fr; } .aispend-val{ font-size:1.5rem; } }
+
   @media (prefers-reduced-motion: reduce){
     a.card, a.qlink{ transition: none; }
   }
@@ -285,6 +302,16 @@
     </div>
     <div class="updated">Last updated September 25, 2026</div>
   </header>
+
+  <section class="aispend" id="aispend" aria-label="AI spend this month">
+    <div class="aispend-head">
+      <h2>AI spend this month</h2>
+      <span class="aispend-meta" id="aispend-meta">Loading…</span>
+    </div>
+    <div class="aispend-big" id="aispend-big"></div>
+    <div class="aispend-hist" id="aispend-hist"></div>
+    <div class="aispend-note">Month-to-date, from Stripe receipt emails (Claude includes sales tax). Monthly totals only. "—" = before receipts start. Refreshed manually; see the updated time above.</div>
+  </section>
 
   <section class="group">
     <div class="group-head">
@@ -683,6 +710,33 @@
         el.textContent = "status unavailable";
       });
   });
+
+  // AI spend strip: reads ai-spend.json (monthly totals only; no receipt details are published).
+  (function(){
+    const meta = document.getElementById("aispend-meta"), big = document.getElementById("aispend-big"), hist = document.getElementById("aispend-hist");
+    if (!meta) return;
+    const usd = n => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const mname = (k, long) => new Date(k + "-15T12:00:00").toLocaleString("en-US", { month: long ? "long" : "short", year: long ? "numeric" : undefined });
+    const tile = (label, v, sub, cls) => `<div class="aispend-tile ${cls||""}"><div class="aispend-label">${label}</div><div class="aispend-val">${v}</div><div class="aispend-sub">${sub}</div></div>`;
+    fetch("ai-spend.json?t=" + Date.now())
+      .then(r => { if (!r.ok) throw new Error("bad response"); return r.json(); })
+      .then(d => {
+        const cur = d.months[0], g = cur.grok, c = cur.claude;
+        const sub = x => x ? `${x.charges} charge${x.charges === 1 ? "" : "s"}` : "";
+        const total = (g ? g.total : 0) + (c ? c.total : 0);
+        const nCharges = (g ? g.charges : 0) + (c ? c.charges : 0);
+        meta.textContent = `${mname(cur.month, true)} · updated ${d.lastUpdated} ${d.timezone}`;
+        big.innerHTML =
+          tile("Grok", g ? usd(g.total) : "no receipts found", g ? sub(g) : "", "") +
+          tile("Claude", c ? usd(c.total) : "no receipts found", c ? sub(c) : "", "") +
+          tile("Combined", usd(total), `${nCharges} charge${nCharges === 1 ? "" : "s"}`, "total");
+        hist.innerHTML = d.months.slice(1).map(m => {
+          const gv = m.grok ? usd(m.grok.total) : "—", cv = m.claude ? usd(m.claude.total) : "—";
+          return `<span><b>${mname(m.month)}</b> Grok ${gv} · Claude ${cv}</span>`;
+        }).join("");
+      })
+      .catch(() => { meta.textContent = "AI spend unavailable"; });
+  })();
 </script>
 </body>
 </html>
