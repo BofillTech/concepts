@@ -296,7 +296,23 @@
   .aispend-tile.low .aispend-val, .aispend-tile.low .aispend-label{ color:#B4321E; }
   .aispend-tile.low .aispend-bar > span{ background:#B4321E; }
   .aispend-placeholder{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:1.05rem; color:var(--text-dim); margin:2px 0; }
-  @media (max-width:640px){ .aispend-big, .aispend-left-grid{ grid-template-columns:1fr; } .aispend-val{ font-size:1.5rem; } .aispend-left .aispend-val{ font-size:1.25rem; } }
+  .aispend-bots{ margin-top:14px; padding-top:12px; border-top:1px solid var(--border-soft); }
+  .aispend-bots-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .aispend-bots-title{ display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+  .aispend-bots-head h3{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:0.9rem; margin:0; }
+  .aispend-toggle{ display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; background:var(--bg); }
+  .aispend-toggle button{ appearance:none; border:0; background:transparent; color:var(--text-dim); font:500 0.74rem/1 Inter,sans-serif; padding:6px 10px; cursor:pointer; }
+  .aispend-toggle button[aria-pressed="true"]{ background:var(--text); color:#fff; }
+  .aispend-toggle button:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; }
+  .aispend-botrow{ display:grid; grid-template-columns:minmax(7.5em, 32%) 1fr 3.2em; gap:6px 10px; align-items:center; margin:5px 0; font-size:0.8rem; }
+  .aispend-botname{ color:var(--text); font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .aispend-botpct{ font-variant-numeric:tabular-nums; font-weight:600; text-align:right; color:var(--text); }
+  .aispend-botbar{ height:10px; background:var(--border); border-radius:99px; overflow:hidden; }
+  .aispend-botbar > span{ display:block; height:100%; background:var(--accent); border-radius:99px; }
+  .aispend-botrow.other .aispend-botbar > span{ background:#9497A6; }
+  .aispend-botrow.other .aispend-botname{ color:var(--text-dim); }
+  .aispend-bots-note{ margin-top:8px; font-size:0.72rem; color:var(--text-faint); line-height:1.45; }
+  @media (max-width:640px){ .aispend-big, .aispend-left-grid{ grid-template-columns:1fr; } .aispend-val{ font-size:1.5rem; } .aispend-left .aispend-val{ font-size:1.25rem; } .aispend-botrow{ grid-template-columns:1fr auto; } .aispend-botbar{ grid-column:1 / -1; } }
 
   @media (prefers-reduced-motion: reduce){
     a.card, a.qlink{ transition: none; }
@@ -326,6 +342,20 @@
         <span class="aispend-meta" id="aispend-left-asof"></span>
       </div>
       <div class="aispend-left-grid" id="aispend-left-grid"></div>
+    </div>
+    <div class="aispend-bots" id="aispend-bots" hidden>
+      <div class="aispend-bots-head">
+        <div class="aispend-bots-title">
+          <h3>Who&rsquo;s using Grok Bot</h3>
+          <span class="aispend-meta" id="aispend-bots-asof"></span>
+        </div>
+        <div class="aispend-toggle" role="group" aria-label="Usage period">
+          <button type="button" id="aispend-bots-7d" aria-pressed="true">Last 7 days</button>
+          <button type="button" id="aispend-bots-30d" aria-pressed="false">Last 30 days</button>
+        </div>
+      </div>
+      <div id="aispend-bots-chart"></div>
+      <div class="aispend-bots-note" id="aispend-bots-note"></div>
     </div>
     <div class="aispend-hist" id="aispend-hist"></div>
     <div class="aispend-note">Month-to-date, from Stripe receipt emails (Claude includes sales tax). Monthly totals only. "—" = before receipts start. Refreshed manually; see the updated time above.</div>
@@ -797,6 +827,36 @@
         node.textContent = [reset, cd].filter(Boolean).join(" · ");
       });
     }
+    const botsWrap = document.getElementById("aispend-bots"), botsChart = document.getElementById("aispend-bots-chart");
+    const botsAsof = document.getElementById("aispend-bots-asof"), botsNote = document.getElementById("aispend-bots-note");
+    const btn7 = document.getElementById("aispend-bots-7d"), btn30 = document.getElementById("aispend-bots-30d");
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+    let botsRange = "7d", botsUsage = null;
+    function renderBots(){
+      if (!botsWrap || !botsChart || !botsUsage) return;
+      const u = botsUsage;
+      const rows = botsRange === "30d" ? u.botShares30d : u.botShares7d;
+      if (!rows || !rows.length){ botsWrap.hidden = true; return; }
+      botsWrap.hidden = false;
+      if (btn7 && btn30){
+        btn7.setAttribute("aria-pressed", botsRange === "7d" ? "true" : "false");
+        btn30.setAttribute("aria-pressed", botsRange === "30d" ? "true" : "false");
+      }
+      const asOfRaw = (botsRange === "30d" ? u.asOf30d : u.asOf7d) || "";
+      const asOf = asOfRaw.replace(/\s*ET\s*$/i, "").trim();
+      botsAsof.textContent = asOf ? `as of ${asOf} ET` : "";
+      const max = Math.max(100, ...rows.map(r => Number(r.pct) || 0));
+      botsChart.innerHTML = rows.map(r => {
+        const other = /other bots/i.test(r.name || "") ? " other" : "";
+        const w = Math.max(0, Math.min(100, (Number(r.pct) / max) * 100));
+        return `<div class="aispend-botrow${other}"><div class="aispend-botname" title="${esc(r.name)}">${esc(r.name)}</div><div class="aispend-botbar" aria-hidden="true"><span style="width:${w}%"></span></div><div class="aispend-botpct">${pct1(Number(r.pct))}%</div></div>`;
+      }).join("");
+      const od = botsRange === "30d" ? u.onDemandPct30d : u.onDemandPct7d;
+      const odLine = typeof od === "number" ? `On-demand (paid from credits) was ${pct1(od)}% of Grok Bot usage in this period. ` : "";
+      botsNote.textContent = odLine + "Share of Grok Bot usage, not dollars. “Other bots” groups the rest.";
+    }
+    if (btn7) btn7.addEventListener("click", () => { botsRange = "7d"; renderBots(); });
+    if (btn30) btn30.addEventListener("click", () => { botsRange = "30d"; renderBots(); });
     fetch("ai-spend.json?t=" + Date.now())
       .then(r => { if (!r.ok) throw new Error("bad response"); return r.json(); })
       .then(d => {
@@ -810,6 +870,8 @@
           tile("Claude", c ? usd(c.total) : "no receipts found", c ? sub(c) : "", "") +
           tile("Combined", usd(total), `${nCharges} charge${nCharges === 1 ? "" : "s"}`, "total");
         renderLeft(d, total);
+        botsUsage = d.usage || null;
+        renderBots();
         setInterval(tickCountdowns, 60000);
         hist.innerHTML = d.months.slice(1).map(m => {
           const gv = m.grok ? usd(m.grok.total) : "—", cv = m.claude ? usd(m.claude.total) : "—";
