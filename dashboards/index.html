@@ -313,17 +313,19 @@
   .aispend-botrow.other .aispend-botname{ color:var(--text-dim); }
   .aispend-bots-note{ margin-top:8px; font-size:0.72rem; color:var(--text-faint); line-height:1.45; }
   .aispend-api{ margin-top:14px; padding-top:12px; border-top:1px solid var(--border-soft); }
-  .aispend-api-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+  .aispend-api-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; }
   .aispend-api .aispend-val{ font-size:1.25rem; }
   .aispend-tile-top{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; }
   .aispend-api-line{ margin-top:8px; font-size:0.8rem; font-weight:500; color:var(--text); }
   .aispend-api-line.warn{ color:var(--warn); }
   .aispend-api-alert{ margin-top:10px; font-size:0.8rem; font-weight:600; color:#B4321E; background:rgba(180,50,30,0.08); border-radius:6px; padding:6px 8px; }
   .aispend-api-note{ margin-top:8px; font-size:0.72rem; color:var(--text-faint); line-height:1.45; }
+  .aispend-api-note.warn{ color:var(--warn); }
   .aispend-keys{ margin-top:14px; padding-top:12px; border-top:1px solid var(--border-soft); }
   .aispend-keys-head{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:8px; }
   .aispend-keys-head h4{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:0.85rem; margin:0; }
   .aispend-keyamt{ font-variant-numeric:tabular-nums; font-weight:600; text-align:right; color:var(--text); white-space:nowrap; font-size:0.8rem; }
+  @media (max-width:900px){ .aispend-api-grid{ grid-template-columns:1fr; } }
   @media (max-width:640px){ .aispend-big, .aispend-left-grid, .aispend-api-grid{ grid-template-columns:1fr; } .aispend-val{ font-size:1.5rem; } .aispend-left .aispend-val, .aispend-api .aispend-val{ font-size:1.25rem; } .aispend-botrow{ grid-template-columns:1fr auto; } .aispend-botbar{ grid-column:1 / -1; } }
 
   @media (prefers-reduced-motion: reduce){
@@ -371,9 +373,16 @@
     </div>
     <div class="aispend-api" id="aispend-api" hidden>
       <div class="aispend-left-head">
-        <h3>API usage (LobbyForm and other apps)</h3>
+        <h3>Claude and API usage</h3>
       </div>
       <div class="aispend-api-grid" id="aispend-api-grid"></div>
+      <div class="aispend-keys" id="aispend-max-products" hidden>
+        <div class="aispend-keys-head">
+          <h4>Claude Max usage this week by product</h4>
+          <span class="aispend-meta" id="aispend-max-products-asof"></span>
+        </div>
+        <div id="aispend-max-products-chart"></div>
+      </div>
       <div class="aispend-keys" id="aispend-keys" hidden>
         <div class="aispend-keys-head">
           <h4>Claude API spend by key – month to date</h4>
@@ -845,7 +854,7 @@
       leftGrid.innerHTML = weekly + credits + budget;
     }
     function tickCountdowns(){
-      document.querySelectorAll("#aispend-left [data-reset]").forEach(el => {
+      document.querySelectorAll("#aispend-left [data-reset], #aispend-api [data-reset]").forEach(el => {
         const iso = el.getAttribute("data-reset");
         const node = el.querySelector(".aispend-reset");
         if (!iso || !node) return;
@@ -888,12 +897,86 @@
       const t = String(s || "").replace(/\s*ET\s*$/i, "").trim();
       return t ? `as of ${t} ET` : "";
     };
+    function formatDateParts(s){
+      const raw = String(s || "").trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(raw)){
+        const [y, mo, da] = raw.split("-").map(Number);
+        const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+        return `${months[mo-1]} ${da}, ${y}`;
+      }
+      const d = new Date(raw);
+      if (isNaN(d)) return "";
+      const parts = new Intl.DateTimeFormat("en-US", { weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit", hour12:true, timeZone:"America/New_York", year:"numeric" }).formatToParts(d);
+      const g = t => parts.find(p => p.type === t)?.value || "";
+      return { weekday:g("weekday"), month:g("month"), day:g("day"), hour:g("hour"), minute:g("minute"), dayPeriod:g("dayPeriod"), year:g("year") };
+    }
+    function formatWhen(iso, verb){
+      const raw = String(iso || "").trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return `${verb} ${formatDateParts(raw)}`;
+      const p = formatDateParts(raw);
+      if (!p || typeof p === "string") return p ? `${verb} ${p}` : "";
+      return `${verb} ${p.weekday} ${p.month} ${p.day}, ${p.hour}:${p.minute} ${p.dayPeriod} ET`;
+    }
     function renderApi(u){
       if (!apiWrap || !apiGrid) return;
-      const ca = u && u.claudeApi, ga = u && u.geminiApi;
-      if (!ca && !ga){ apiWrap.hidden = true; return; }
+      const ca = u && u.claudeApi, ga = u && u.geminiApi, cm = u && u.claudeMax;
+      if (!ca && !ga && !cm){ apiWrap.hidden = true; return; }
       apiWrap.hidden = false;
       let html = "";
+      if (cm){
+        const weekUsed = Number(cm.weeklyUsedPct);
+        const hasWeek = typeof cm.weeklyUsedPct === "number" && !isNaN(weekUsed);
+        const weekLeft = hasWeek ? Math.max(0, Math.min(100, 100 - weekUsed)) : null;
+        const low = hasWeek && weekLeft < 10 ? " low" : "";
+        const sessUsed = Number(cm.sessionUsedPct);
+        const hasSess = typeof cm.sessionUsedPct === "number" && !isNaN(sessUsed);
+        const sessLeft = hasSess ? Math.max(0, Math.min(100, 100 - sessUsed)) : null;
+        const bits = [];
+        if (cm.plan) bits.push(esc(cm.plan));
+        if (typeof cm.planPrice === "number") bits.push(usd(cm.planPrice) + "/mo");
+        if (cm.renewsOn) bits.push("auto-" + (formatWhen(cm.renewsOn, "renews") || ("renews " + esc(cm.renewsOn))));
+        html += `<div class="aispend-tile${low}"><div class="aispend-tile-top"><div class="aispend-label">Claude Max</div><span class="aispend-meta">${esc(stamp(cm.asOf))}</span></div>`;
+        html += `<div class="aispend-sub">claude.ai${bits.length ? " · " + bits.join(" · ") : ""}</div>`;
+        if (hasWeek){
+          const reset = cm.weeklyResetsAt ? formatWhen(cm.weeklyResetsAt, "resets") : "";
+          const cd = cm.weeklyResetsAt ? countdown(cm.weeklyResetsAt) : "";
+          const status = cm.status ? esc(cm.status) : "";
+          html += `<div class="aispend-val">${pct1(weekLeft)}% left</div>`;
+          html += `<div class="aispend-bar" aria-hidden="true"><span style="width:${weekLeft}%"></span></div>`;
+          html += `<div class="aispend-sub"${cm.weeklyResetsAt ? ` data-reset="${esc(cm.weeklyResetsAt)}"` : ""}><span class="aispend-reset">${[reset, cd].filter(Boolean).join(" · ")}</span>${status ? "<br>This week · " + pct1(weekUsed) + "% used · " + status : "<br>This week · " + pct1(weekUsed) + "% used"}</div>`;
+        }
+        if (hasSess){
+          const reset = cm.sessionResetsAt ? formatWhen(cm.sessionResetsAt, "resets") : "";
+          const cd = cm.sessionResetsAt ? countdown(cm.sessionResetsAt) : "";
+          html += `<div class="aispend-api-line">Current session ${pct1(sessLeft)}% left</div>`;
+          html += `<div class="aispend-bar" aria-hidden="true"><span style="width:${sessLeft}%"></span></div>`;
+          html += `<div class="aispend-sub"${cm.sessionResetsAt ? ` data-reset="${esc(cm.sessionResetsAt)}"` : ""}><span class="aispend-reset">${[reset, cd].filter(Boolean).join(" · ")}</span></div>`;
+        }
+        if (typeof cm.freeResets === "number"){
+          const n = cm.freeResets;
+          html += `<div class="aispend-api-line">${n} free limit reset${n === 1 ? "" : "s"} available</div>`;
+          const details = Array.isArray(cm.freeResetsDetail) ? cm.freeResetsDetail : [];
+          details.forEach(r => {
+            const count = Number(r.count);
+            if (!r.kind || isNaN(count)) return;
+            const label = r.kind === "full" ? "full" : esc(r.kind);
+            const noun = count === 1 ? "reset" : "resets";
+            const exp = r.expiresAt ? formatWhen(r.expiresAt, "expiring") : "";
+            html += `<div class="aispend-sub">${count} ${label} ${noun}${exp ? " · " + exp : ""}</div>`;
+          });
+        }
+        const creditBits = [];
+        if (typeof cm.usageCredits === "number") creditBits.push("Usage credits " + usd(cm.usageCredits) + (typeof cm.usageCreditsOn === "boolean" ? (cm.usageCreditsOn ? " · on" : " · off") : ""));
+        if (creditBits.length) html += `<div class="aispend-sub">${creditBits.join(" · ")}</div>`;
+        if (typeof cm.extraUsageLimit === "number"){
+          const spent = typeof cm.extraUsageSpent === "number" ? cm.extraUsageSpent : 0;
+          const reload = typeof cm.extraUsageAutoReload === "boolean" ? " · auto-reload " + (cm.extraUsageAutoReload ? "on" : "off") : "";
+          html += `<div class="aispend-sub">Extra usage ${usd(spent)} of ${usd(cm.extraUsageLimit)} limit this month${reload}</div>`;
+        }
+        const note = cm.note || (cm.apiCreditsUnlinked ? "Max includes $100/mo in API credits, but no API organization is linked, so those credits aren't being received." : "");
+        if (note) html += `<div class="aispend-api-note${cm.apiCreditsUnlinked ? " warn" : ""}">${esc(note)}</div>`;
+        html += `</div>`;
+      }
       if (ca){
         const spend = Number(ca.spendThisMonth), limit = Number(ca.monthlyLimit);
         const hasLimit = typeof ca.monthlyLimit === "number" && limit > 0 && !isNaN(spend);
@@ -917,6 +1000,22 @@
         html += `</div>`;
       }
       apiGrid.innerHTML = html;
+      const prodWrap = document.getElementById("aispend-max-products"), prodChart = document.getElementById("aispend-max-products-chart");
+      const prodAsof = document.getElementById("aispend-max-products-asof");
+      const products = cm && Array.isArray(cm.byProductWeek) ? cm.byProductWeek : [];
+      if (prodWrap && prodChart){
+        if (!products.length) prodWrap.hidden = true;
+        else {
+          prodWrap.hidden = false;
+          if (prodAsof) prodAsof.textContent = stamp(cm.asOf);
+          const max = Math.max(100, ...products.map(r => Number(r.pct) || 0));
+          prodChart.innerHTML = products.map(r => {
+            const other = /^other$/i.test(r.name || "") ? " other" : "";
+            const w = Math.max(0, Math.min(100, (Number(r.pct) / max) * 100));
+            return `<div class="aispend-botrow${other}"><div class="aispend-botname" title="${esc(r.name)}">${esc(r.name)}</div><div class="aispend-botbar" aria-hidden="true"><span style="width:${w}%"></span></div><div class="aispend-botpct">${pct1(Number(r.pct))}%</div></div>`;
+          }).join("");
+        }
+      }
       const keysWrap = document.getElementById("aispend-keys"), keysChart = document.getElementById("aispend-keys-chart");
       const keysAsof = document.getElementById("aispend-keys-asof"), keysNote = document.getElementById("aispend-keys-note");
       const keys = ca && Array.isArray(ca.byKeyMTD) ? ca.byKeyMTD : [];
