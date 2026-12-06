@@ -312,7 +312,15 @@
   .aispend-botrow.other .aispend-botbar > span{ background:#9497A6; }
   .aispend-botrow.other .aispend-botname{ color:var(--text-dim); }
   .aispend-bots-note{ margin-top:8px; font-size:0.72rem; color:var(--text-faint); line-height:1.45; }
-  @media (max-width:640px){ .aispend-big, .aispend-left-grid{ grid-template-columns:1fr; } .aispend-val{ font-size:1.5rem; } .aispend-left .aispend-val{ font-size:1.25rem; } .aispend-botrow{ grid-template-columns:1fr auto; } .aispend-botbar{ grid-column:1 / -1; } }
+  .aispend-api{ margin-top:14px; padding-top:12px; border-top:1px solid var(--border-soft); }
+  .aispend-api-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+  .aispend-api .aispend-val{ font-size:1.25rem; }
+  .aispend-tile-top{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .aispend-api-line{ margin-top:8px; font-size:0.8rem; font-weight:500; color:var(--text); }
+  .aispend-api-line.warn{ color:var(--warn); }
+  .aispend-api-alert{ margin-top:10px; font-size:0.8rem; font-weight:600; color:#B4321E; background:rgba(180,50,30,0.08); border-radius:6px; padding:6px 8px; }
+  .aispend-api-note{ margin-top:8px; font-size:0.72rem; color:var(--text-faint); line-height:1.45; }
+  @media (max-width:640px){ .aispend-big, .aispend-left-grid, .aispend-api-grid{ grid-template-columns:1fr; } .aispend-val{ font-size:1.5rem; } .aispend-left .aispend-val, .aispend-api .aispend-val{ font-size:1.25rem; } .aispend-botrow{ grid-template-columns:1fr auto; } .aispend-botbar{ grid-column:1 / -1; } }
 
   @media (prefers-reduced-motion: reduce){
     a.card, a.qlink{ transition: none; }
@@ -356,6 +364,12 @@
       </div>
       <div id="aispend-bots-chart"></div>
       <div class="aispend-bots-note" id="aispend-bots-note"></div>
+    </div>
+    <div class="aispend-api" id="aispend-api" hidden>
+      <div class="aispend-left-head">
+        <h3>API usage (LobbyForm and other apps)</h3>
+      </div>
+      <div class="aispend-api-grid" id="aispend-api-grid"></div>
     </div>
     <div class="aispend-hist" id="aispend-hist"></div>
     <div class="aispend-note">Month-to-date, from Stripe receipt emails (Claude includes sales tax). Monthly totals only. "—" = before receipts start. Refreshed manually; see the updated time above.</div>
@@ -857,6 +871,41 @@
     }
     if (btn7) btn7.addEventListener("click", () => { botsRange = "7d"; renderBots(); });
     if (btn30) btn30.addEventListener("click", () => { botsRange = "30d"; renderBots(); });
+    const apiWrap = document.getElementById("aispend-api"), apiGrid = document.getElementById("aispend-api-grid");
+    const stamp = s => {
+      const t = String(s || "").replace(/\s*ET\s*$/i, "").trim();
+      return t ? `as of ${t} ET` : "";
+    };
+    function renderApi(u){
+      if (!apiWrap || !apiGrid) return;
+      const ca = u && u.claudeApi, ga = u && u.geminiApi;
+      if (!ca && !ga){ apiWrap.hidden = true; return; }
+      apiWrap.hidden = false;
+      let html = "";
+      if (ca){
+        const spend = Number(ca.spendThisMonth), limit = Number(ca.monthlyLimit);
+        const hasLimit = typeof ca.monthlyLimit === "number" && limit > 0 && !isNaN(spend);
+        const usedPct = hasLimit ? Math.max(0, Math.min(100, (spend / limit) * 100)) : 0;
+        const left = hasLimit ? limit - spend : null;
+        const balWarn = typeof ca.creditBalance === "number" && ca.creditBalance < 10;
+        html += `<div class="aispend-tile"><div class="aispend-tile-top"><div class="aispend-label">Claude API</div><span class="aispend-meta">${esc(stamp(ca.asOf))}</span></div><div class="aispend-sub">Claude Console · Steve’s Individual Org · all workspaces</div>`;
+        if (!isNaN(spend)) html += `<div class="aispend-val">${usd(spend)}</div><div class="aispend-sub">Spend this month</div>`;
+        if (hasLimit) html += `<div class="aispend-bar" aria-hidden="true"><span style="width:${usedPct}%"></span></div><div class="aispend-sub">${usd(left)} left of ${usd(limit)} limit (${pct1(usedPct)}% used)</div>`;
+        if (typeof ca.creditBalance === "number") html += `<div class="aispend-api-line${balWarn ? " warn" : ""}">Credit balance ${usd(ca.creditBalance)}${balWarn ? " — running low" : ""}</div>`;
+        if (typeof ca.autoReload === "boolean") html += `<div class="aispend-sub">Auto-reload ${ca.autoReload ? "on" : "off"}</div>`;
+        html += `<div class="aispend-api-note">Actual API usage. The Claude receipts above are credit purchases, so the two differ.</div></div>`;
+      }
+      if (ga){
+        const paused = !!ga.creditsDepleted;
+        html += `<div class="aispend-tile${paused ? " low" : ""}"><div class="aispend-tile-top"><div class="aispend-label">Gemini API</div><span class="aispend-meta">${esc(stamp(ga.asOf))}</span></div><div class="aispend-sub">Google AI Studio · project Lobbyform · billing Lobbyform Billing · Tier 1</div>`;
+        if (typeof ga.cost28d === "number") html += `<div class="aispend-val">${usd(ga.cost28d)}</div><div class="aispend-sub">Last 28 days${ga.periodLabel ? " (" + esc(ga.periodLabel) + ")" : ""}</div>`;
+        if (paused) html += `<div class="aispend-api-alert">Credits depleted – service paused</div>`;
+        else if (typeof ga.creditsDepleted === "boolean") html += `<div class="aispend-api-line">Prepaid credits available</div>`;
+        if (typeof ga.spendCap === "number") html += `<div class="aispend-sub">Monthly spend cap ${usd(ga.spendCap)}</div>`;
+        html += `</div>`;
+      }
+      apiGrid.innerHTML = html;
+    }
     fetch("ai-spend.json?t=" + Date.now())
       .then(r => { if (!r.ok) throw new Error("bad response"); return r.json(); })
       .then(d => {
@@ -872,6 +921,7 @@
         renderLeft(d, total);
         botsUsage = d.usage || null;
         renderBots();
+        renderApi(d.usage);
         setInterval(tickCountdowns, 60000);
         hist.innerHTML = d.months.slice(1).map(m => {
           const gv = m.grok ? usd(m.grok.total) : "—", cv = m.claude ? usd(m.claude.total) : "—";
