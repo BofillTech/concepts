@@ -270,6 +270,64 @@
     color: var(--text-faint);
   }
 
+
+  /* AI spend strip */
+  .aispend{ background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin: -24px 0 40px; }
+  .aispend-head{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+  .aispend-head h2{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:1.05rem; margin:0; }
+  .aispend-meta{ font-size:0.75rem; color:var(--text-faint); }
+  .aispend-big{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .aispend-tile{ background:var(--bg); border:1px solid var(--border-soft); border-radius:10px; padding:12px 14px; }
+  .aispend-tile.total{ border-color: var(--accent); background: var(--accent-dim); }
+  .aispend-label{ font-size:0.74rem; font-weight:600; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.04em; }
+  .aispend-val{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:1.7rem; letter-spacing:-0.02em; margin:2px 0; }
+  .aispend-sub{ font-size:0.74rem; color:var(--text-faint); }
+  .aispend-hist{ margin-top:12px; font-size:0.8rem; color:var(--text-dim); border-top:1px solid var(--border-soft); padding-top:10px; display:flex; flex-wrap:wrap; gap:6px 18px; }
+  .aispend-hist b{ color:var(--text); font-weight:600; }
+  .aispend-note{ margin-top:8px; font-size:0.72rem; color:var(--text-faint); }
+  .aispend-left{ margin-top:14px; padding-top:12px; border-top:1px solid var(--border-soft); }
+  .aispend-left-head{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:8px; }
+  .aispend-left-head h3{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:0.9rem; margin:0; }
+  .aispend-left-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .aispend-left .aispend-val{ font-size:1.25rem; }
+  .aispend-bar{ height:6px; background:var(--border); border-radius:99px; overflow:hidden; margin:8px 0 6px; }
+  .aispend-bar > span{ display:block; height:100%; background:var(--accent); border-radius:99px; }
+  .aispend-tile.low{ border-color:#E8C4BD; background:rgba(180,50,30,0.06); }
+  .aispend-tile.low .aispend-val, .aispend-tile.low .aispend-label{ color:#B4321E; }
+  .aispend-tile.low .aispend-bar > span{ background:#B4321E; }
+  .aispend-placeholder{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:1.05rem; color:var(--text-dim); margin:2px 0; }
+  .aispend-bots{ margin-top:14px; padding-top:12px; border-top:1px solid var(--border-soft); }
+  .aispend-bots-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .aispend-bots-title{ display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+  .aispend-bots-head h3{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:0.9rem; margin:0; }
+  .aispend-toggle{ display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; background:var(--bg); }
+  .aispend-toggle button{ appearance:none; border:0; background:transparent; color:var(--text-dim); font:500 0.74rem/1 Inter,sans-serif; padding:6px 10px; cursor:pointer; }
+  .aispend-toggle button[aria-pressed="true"]{ background:var(--text); color:#fff; }
+  .aispend-toggle button:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; }
+  .aispend-botrow{ display:grid; grid-template-columns:minmax(7.5em, 32%) 1fr 3.2em; gap:6px 10px; align-items:center; margin:5px 0; font-size:0.8rem; }
+  .aispend-botname{ color:var(--text); font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .aispend-botpct{ font-variant-numeric:tabular-nums; font-weight:600; text-align:right; color:var(--text); }
+  .aispend-botbar{ height:10px; background:var(--border); border-radius:99px; overflow:hidden; }
+  .aispend-botbar > span{ display:block; height:100%; background:var(--accent); border-radius:99px; }
+  .aispend-botrow.other .aispend-botbar > span{ background:#9497A6; }
+  .aispend-botrow.other .aispend-botname{ color:var(--text-dim); }
+  .aispend-bots-note{ margin-top:8px; font-size:0.72rem; color:var(--text-faint); line-height:1.45; }
+  .aispend-api{ margin-top:14px; padding-top:12px; border-top:1px solid var(--border-soft); }
+  .aispend-api-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; }
+  .aispend-api .aispend-val{ font-size:1.25rem; }
+  .aispend-tile-top{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .aispend-api-line{ margin-top:8px; font-size:0.8rem; font-weight:500; color:var(--text); }
+  .aispend-api-line.warn{ color:var(--warn); }
+  .aispend-api-alert{ margin-top:10px; font-size:0.8rem; font-weight:600; color:#B4321E; background:rgba(180,50,30,0.08); border-radius:6px; padding:6px 8px; }
+  .aispend-api-note{ margin-top:8px; font-size:0.72rem; color:var(--text-faint); line-height:1.45; }
+  .aispend-api-note.warn{ color:var(--warn); }
+  .aispend-keys{ margin-top:14px; padding-top:12px; border-top:1px solid var(--border-soft); }
+  .aispend-keys-head{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:8px; }
+  .aispend-keys-head h4{ font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:0.85rem; margin:0; }
+  .aispend-keyamt{ font-variant-numeric:tabular-nums; font-weight:600; text-align:right; color:var(--text); white-space:nowrap; font-size:0.8rem; }
+  @media (max-width:900px){ .aispend-api-grid{ grid-template-columns:1fr; } }
+  @media (max-width:640px){ .aispend-big, .aispend-left-grid, .aispend-api-grid{ grid-template-columns:1fr; } .aispend-val{ font-size:1.5rem; } .aispend-left .aispend-val, .aispend-api .aispend-val{ font-size:1.25rem; } .aispend-botrow{ grid-template-columns:1fr auto; } .aispend-botbar{ grid-column:1 / -1; } }
+
   @media (prefers-reduced-motion: reduce){
     a.card, a.qlink{ transition: none; }
   }
@@ -285,6 +343,58 @@
     </div>
     <div class="updated">Last updated September 25, 2026</div>
   </header>
+
+  <section class="aispend" id="aispend" aria-label="AI spend this month">
+    <div class="aispend-head">
+      <h2>AI spend this month</h2>
+      <span class="aispend-meta" id="aispend-meta">Loading…</span>
+    </div>
+    <div class="aispend-big" id="aispend-big"></div>
+    <div class="aispend-left" id="aispend-left" hidden>
+      <div class="aispend-left-head">
+        <h3>What&rsquo;s left</h3>
+        <span class="aispend-meta" id="aispend-left-asof"></span>
+      </div>
+      <div class="aispend-left-grid" id="aispend-left-grid"></div>
+    </div>
+    <div class="aispend-bots" id="aispend-bots" hidden>
+      <div class="aispend-bots-head">
+        <div class="aispend-bots-title">
+          <h3>Who&rsquo;s using Grok Bot</h3>
+          <span class="aispend-meta" id="aispend-bots-asof"></span>
+        </div>
+        <div class="aispend-toggle" role="group" aria-label="Usage period">
+          <button type="button" id="aispend-bots-7d" aria-pressed="true">Last 7 days</button>
+          <button type="button" id="aispend-bots-30d" aria-pressed="false">Last 30 days</button>
+        </div>
+      </div>
+      <div id="aispend-bots-chart"></div>
+      <div class="aispend-bots-note" id="aispend-bots-note"></div>
+    </div>
+    <div class="aispend-api" id="aispend-api" hidden>
+      <div class="aispend-left-head">
+        <h3>Claude and API usage</h3>
+      </div>
+      <div class="aispend-api-grid" id="aispend-api-grid"></div>
+      <div class="aispend-keys" id="aispend-max-products" hidden>
+        <div class="aispend-keys-head">
+          <h4>Claude Max usage this week by product</h4>
+          <span class="aispend-meta" id="aispend-max-products-asof"></span>
+        </div>
+        <div id="aispend-max-products-chart"></div>
+      </div>
+      <div class="aispend-keys" id="aispend-keys" hidden>
+        <div class="aispend-keys-head">
+          <h4>Claude API spend by key – month to date</h4>
+          <span class="aispend-meta" id="aispend-keys-asof"></span>
+        </div>
+        <div id="aispend-keys-chart"></div>
+        <div class="aispend-api-note" id="aispend-keys-note"></div>
+      </div>
+    </div>
+    <div class="aispend-hist" id="aispend-hist"></div>
+    <div class="aispend-note">Month-to-date, from Stripe receipt emails (Claude includes sales tax). Monthly totals only. "—" = before receipts start. Refreshed manually; see the updated time above.</div>
+  </section>
 
   <section class="group">
     <div class="group-head">
@@ -381,7 +491,7 @@
       <span class="count">2</span>
     </div>
     <div class="grid">
-      <a class="card" href="https://bofilltech.github.io/concepts/clients/wbv-dashboards/" target="_blank" rel="noopener">
+      <a class="card" href="https://wbv.bofilltech.com/" target="_blank" rel="noopener">
         <div class="card-head">
           <div class="icon-badge">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
@@ -389,7 +499,7 @@
           <div class="card-name">White Bay Villas — Dashboard Hub</div>
         </div>
         <div class="card-desc">Cloudbeds, Looker Studio, and other WBV reporting tiles.</div>
-        <div class="card-url">bofilltech.github.io/concepts/clients/wbv-dashboards</div>
+        <div class="card-url">wbv.bofilltech.com</div>
       </a>
       <a class="card" href="https://401.bofilltech.com/" target="_blank" rel="noopener">
         <div class="card-head">
@@ -683,6 +793,273 @@
         el.textContent = "status unavailable";
       });
   });
+
+  // AI spend strip: reads ai-spend.json (monthly totals + leftover snapshot; no receipt details are published).
+  (function(){
+    const meta = document.getElementById("aispend-meta"), big = document.getElementById("aispend-big"), hist = document.getElementById("aispend-hist");
+    const leftWrap = document.getElementById("aispend-left"), leftGrid = document.getElementById("aispend-left-grid"), leftAsof = document.getElementById("aispend-left-asof");
+    if (!meta) return;
+    const usd = n => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const mname = (k, long) => new Date(k + "-15T12:00:00").toLocaleString("en-US", { month: long ? "long" : "short", year: long ? "numeric" : undefined });
+    const tile = (label, v, sub, cls) => `<div class="aispend-tile ${cls||""}"><div class="aispend-label">${label}</div><div class="aispend-val">${v}</div><div class="aispend-sub">${sub}</div></div>`;
+    const pct1 = n => Number(n.toFixed(1)).toLocaleString("en-US", { maximumFractionDigits: 1 });
+    function formatReset(iso){
+      const d = new Date(iso);
+      if (isNaN(d)) return "";
+      const parts = new Intl.DateTimeFormat("en-US", { weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit", hour12:true, timeZone:"America/New_York" }).formatToParts(d);
+      const g = t => parts.find(p => p.type === t)?.value || "";
+      return `resets ${g("weekday")} ${g("month")} ${g("day")}, ${g("hour")}:${g("minute")} ${g("dayPeriod")} ET`;
+    }
+    function countdown(iso){
+      const ms = new Date(iso) - Date.now();
+      if (isNaN(ms)) return "";
+      if (ms <= 0) return "reset is due";
+      const h = Math.floor(ms / 3600000), d = Math.floor(h / 24), rh = h % 24;
+      if (d > 0) return `${d}d ${rh}h left`;
+      const m = Math.floor((ms % 3600000) / 60000);
+      return `${h}h ${m}m left`;
+    }
+    function renderLeft(d, combined){
+      if (!leftWrap || !leftGrid) return;
+      const u = d.usage;
+      if (!u){ leftWrap.hidden = true; return; }
+      leftWrap.hidden = false;
+      const asOf = (u.asOf || "").replace(/\s*ET\s*$/i, "").trim();
+      leftAsof.textContent = asOf ? `as of ${asOf} ET` : "";
+      let weekly = "";
+      if (typeof u.weeklyUsedPct === "number"){
+        const leftPct = Math.max(0, Math.min(100, 100 - u.weeklyUsedPct));
+        const low = leftPct < 10 ? " low" : "";
+        const reset = u.resetsAt ? formatReset(u.resetsAt) : "";
+        const cd = u.resetsAt ? countdown(u.resetsAt) : "";
+        const bits = [];
+        if (u.plan) bits.push(u.plan + " plan");
+        if (u.sharedWithOtherApps) bits.push("shared with other apps");
+        weekly = `<div class="aispend-tile${low}" data-reset="${u.resetsAt || ""}"><div class="aispend-label">Grok weekly limit</div><div class="aispend-val">${pct1(leftPct)}% left</div><div class="aispend-bar" aria-hidden="true"><span style="width:${leftPct}%"></span></div><div class="aispend-sub"><span class="aispend-reset">${[reset, cd].filter(Boolean).join(" · ")}</span>${bits.length ? "<br>" + bits.join(" · ") : ""}</div></div>`;
+      }
+      let credits = "";
+      if (typeof u.creditsLeft === "number"){
+        credits = tile("Grok additional credits", usd(u.creditsLeft), "Used only after the weekly limit runs out", "");
+      }
+      let budget = "";
+      if (typeof d.monthlyBudget === "number"){
+        const rem = d.monthlyBudget - combined;
+        const leftPct = d.monthlyBudget > 0 ? Math.max(0, (rem / d.monthlyBudget) * 100) : 0;
+        const low = leftPct < 10 ? "low" : "";
+        const sub = `${pct1(Math.max(0, leftPct))}% of ${usd(d.monthlyBudget)} left this month`;
+        budget = `<div class="aispend-tile ${low}"><div class="aispend-label">Monthly budget</div><div class="aispend-val">${usd(rem)}</div><div class="aispend-sub">${sub}</div></div>`;
+      } else {
+        budget = `<div class="aispend-tile"><div class="aispend-label">Monthly budget</div><div class="aispend-placeholder">Set a budget</div><div class="aispend-sub">Not set yet</div></div>`;
+      }
+      leftGrid.innerHTML = weekly + credits + budget;
+    }
+    function tickCountdowns(){
+      document.querySelectorAll("#aispend-left [data-reset], #aispend-api [data-reset]").forEach(el => {
+        const iso = el.getAttribute("data-reset");
+        const node = el.querySelector(".aispend-reset");
+        if (!iso || !node) return;
+        const reset = formatReset(iso), cd = countdown(iso);
+        node.textContent = [reset, cd].filter(Boolean).join(" · ");
+      });
+    }
+    const botsWrap = document.getElementById("aispend-bots"), botsChart = document.getElementById("aispend-bots-chart");
+    const botsAsof = document.getElementById("aispend-bots-asof"), botsNote = document.getElementById("aispend-bots-note");
+    const btn7 = document.getElementById("aispend-bots-7d"), btn30 = document.getElementById("aispend-bots-30d");
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+    let botsRange = "7d", botsUsage = null;
+    function renderBots(){
+      if (!botsWrap || !botsChart || !botsUsage) return;
+      const u = botsUsage;
+      const rows = botsRange === "30d" ? u.botShares30d : u.botShares7d;
+      if (!rows || !rows.length){ botsWrap.hidden = true; return; }
+      botsWrap.hidden = false;
+      if (btn7 && btn30){
+        btn7.setAttribute("aria-pressed", botsRange === "7d" ? "true" : "false");
+        btn30.setAttribute("aria-pressed", botsRange === "30d" ? "true" : "false");
+      }
+      const asOfRaw = (botsRange === "30d" ? u.asOf30d : u.asOf7d) || "";
+      const asOf = asOfRaw.replace(/\s*ET\s*$/i, "").trim();
+      botsAsof.textContent = asOf ? `as of ${asOf} ET` : "";
+      const max = Math.max(100, ...rows.map(r => Number(r.pct) || 0));
+      botsChart.innerHTML = rows.map(r => {
+        const other = /other bots/i.test(r.name || "") ? " other" : "";
+        const w = Math.max(0, Math.min(100, (Number(r.pct) / max) * 100));
+        return `<div class="aispend-botrow${other}"><div class="aispend-botname" title="${esc(r.name)}">${esc(r.name)}</div><div class="aispend-botbar" aria-hidden="true"><span style="width:${w}%"></span></div><div class="aispend-botpct">${pct1(Number(r.pct))}%</div></div>`;
+      }).join("");
+      const od = botsRange === "30d" ? u.onDemandPct30d : u.onDemandPct7d;
+      const odLine = typeof od === "number" ? `On-demand (paid from credits) was ${pct1(od)}% of Grok Bot usage in this period. ` : "";
+      botsNote.textContent = odLine + "Share of Grok Bot usage, not dollars. “Other bots” groups the rest.";
+    }
+    if (btn7) btn7.addEventListener("click", () => { botsRange = "7d"; renderBots(); });
+    if (btn30) btn30.addEventListener("click", () => { botsRange = "30d"; renderBots(); });
+    const apiWrap = document.getElementById("aispend-api"), apiGrid = document.getElementById("aispend-api-grid");
+    const stamp = s => {
+      const t = String(s || "").replace(/\s*ET\s*$/i, "").trim();
+      return t ? `as of ${t} ET` : "";
+    };
+    function formatDateParts(s){
+      const raw = String(s || "").trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(raw)){
+        const [y, mo, da] = raw.split("-").map(Number);
+        const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+        return `${months[mo-1]} ${da}, ${y}`;
+      }
+      const d = new Date(raw);
+      if (isNaN(d)) return "";
+      const parts = new Intl.DateTimeFormat("en-US", { weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit", hour12:true, timeZone:"America/New_York", year:"numeric" }).formatToParts(d);
+      const g = t => parts.find(p => p.type === t)?.value || "";
+      return { weekday:g("weekday"), month:g("month"), day:g("day"), hour:g("hour"), minute:g("minute"), dayPeriod:g("dayPeriod"), year:g("year") };
+    }
+    function formatWhen(iso, verb){
+      const raw = String(iso || "").trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return `${verb} ${formatDateParts(raw)}`;
+      const p = formatDateParts(raw);
+      if (!p || typeof p === "string") return p ? `${verb} ${p}` : "";
+      return `${verb} ${p.weekday} ${p.month} ${p.day}, ${p.hour}:${p.minute} ${p.dayPeriod} ET`;
+    }
+    function renderApi(u){
+      if (!apiWrap || !apiGrid) return;
+      const ca = u && u.claudeApi, ga = u && u.geminiApi, cm = u && u.claudeMax;
+      if (!ca && !ga && !cm){ apiWrap.hidden = true; return; }
+      apiWrap.hidden = false;
+      let html = "";
+      if (cm){
+        const weekUsed = Number(cm.weeklyUsedPct);
+        const hasWeek = typeof cm.weeklyUsedPct === "number" && !isNaN(weekUsed);
+        const weekLeft = hasWeek ? Math.max(0, Math.min(100, 100 - weekUsed)) : null;
+        const low = hasWeek && weekLeft < 10 ? " low" : "";
+        const sessUsed = Number(cm.sessionUsedPct);
+        const hasSess = typeof cm.sessionUsedPct === "number" && !isNaN(sessUsed);
+        const sessLeft = hasSess ? Math.max(0, Math.min(100, 100 - sessUsed)) : null;
+        const bits = [];
+        if (cm.plan) bits.push(esc(cm.plan));
+        if (typeof cm.planPrice === "number") bits.push(usd(cm.planPrice) + "/mo");
+        if (cm.renewsOn) bits.push("auto-" + (formatWhen(cm.renewsOn, "renews") || ("renews " + esc(cm.renewsOn))));
+        html += `<div class="aispend-tile${low}"><div class="aispend-tile-top"><div class="aispend-label">Claude Max</div><span class="aispend-meta">${esc(stamp(cm.asOf))}</span></div>`;
+        html += `<div class="aispend-sub">claude.ai${bits.length ? " · " + bits.join(" · ") : ""}</div>`;
+        if (hasWeek){
+          const reset = cm.weeklyResetsAt ? formatWhen(cm.weeklyResetsAt, "resets") : "";
+          const cd = cm.weeklyResetsAt ? countdown(cm.weeklyResetsAt) : "";
+          const status = cm.status ? esc(cm.status) : "";
+          html += `<div class="aispend-val">${pct1(weekLeft)}% left</div>`;
+          html += `<div class="aispend-bar" aria-hidden="true"><span style="width:${weekLeft}%"></span></div>`;
+          html += `<div class="aispend-sub"${cm.weeklyResetsAt ? ` data-reset="${esc(cm.weeklyResetsAt)}"` : ""}><span class="aispend-reset">${[reset, cd].filter(Boolean).join(" · ")}</span>${status ? "<br>This week · " + pct1(weekUsed) + "% used · " + status : "<br>This week · " + pct1(weekUsed) + "% used"}</div>`;
+        }
+        if (hasSess){
+          const reset = cm.sessionResetsAt ? formatWhen(cm.sessionResetsAt, "resets") : "";
+          const cd = cm.sessionResetsAt ? countdown(cm.sessionResetsAt) : "";
+          html += `<div class="aispend-api-line">Current session ${pct1(sessLeft)}% left</div>`;
+          html += `<div class="aispend-bar" aria-hidden="true"><span style="width:${sessLeft}%"></span></div>`;
+          html += `<div class="aispend-sub"${cm.sessionResetsAt ? ` data-reset="${esc(cm.sessionResetsAt)}"` : ""}><span class="aispend-reset">${[reset, cd].filter(Boolean).join(" · ")}</span></div>`;
+        }
+        if (typeof cm.freeResets === "number"){
+          const n = cm.freeResets;
+          html += `<div class="aispend-api-line">${n} free limit reset${n === 1 ? "" : "s"} available</div>`;
+          const details = Array.isArray(cm.freeResetsDetail) ? cm.freeResetsDetail : [];
+          details.forEach(r => {
+            const count = Number(r.count);
+            if (!r.kind || isNaN(count)) return;
+            const label = r.kind === "full" ? "full" : esc(r.kind);
+            const noun = count === 1 ? "reset" : "resets";
+            const exp = r.expiresAt ? formatWhen(r.expiresAt, "expiring") : "";
+            html += `<div class="aispend-sub">${count} ${label} ${noun}${exp ? " · " + exp : ""}</div>`;
+          });
+        }
+        const creditBits = [];
+        if (typeof cm.usageCredits === "number") creditBits.push("Usage credits " + usd(cm.usageCredits) + (typeof cm.usageCreditsOn === "boolean" ? (cm.usageCreditsOn ? " · on" : " · off") : ""));
+        if (creditBits.length) html += `<div class="aispend-sub">${creditBits.join(" · ")}</div>`;
+        if (typeof cm.extraUsageLimit === "number"){
+          const spent = typeof cm.extraUsageSpent === "number" ? cm.extraUsageSpent : 0;
+          const reload = typeof cm.extraUsageAutoReload === "boolean" ? " · auto-reload " + (cm.extraUsageAutoReload ? "on" : "off") : "";
+          html += `<div class="aispend-sub">Extra usage ${usd(spent)} of ${usd(cm.extraUsageLimit)} limit this month${reload}</div>`;
+        }
+        const note = cm.note || (cm.apiCreditsUnlinked ? "Max includes $100/mo in API credits, but no API organization is linked, so those credits aren't being received." : "");
+        if (note) html += `<div class="aispend-api-note${cm.apiCreditsUnlinked ? " warn" : ""}">${esc(note)}</div>`;
+        html += `</div>`;
+      }
+      if (ca){
+        const spend = Number(ca.spendThisMonth), limit = Number(ca.monthlyLimit);
+        const hasLimit = typeof ca.monthlyLimit === "number" && limit > 0 && !isNaN(spend);
+        const usedPct = hasLimit ? Math.max(0, Math.min(100, (spend / limit) * 100)) : 0;
+        const left = hasLimit ? limit - spend : null;
+        const balWarn = typeof ca.creditBalance === "number" && ca.creditBalance < 10;
+        html += `<div class="aispend-tile"><div class="aispend-tile-top"><div class="aispend-label">Claude API</div><span class="aispend-meta">${esc(stamp(ca.asOf))}</span></div><div class="aispend-sub">Claude Console · Steve’s Individual Org · one workspace (Default)</div>`;
+        if (!isNaN(spend)) html += `<div class="aispend-val">${usd(spend)}</div><div class="aispend-sub">Spend this month${typeof ca.last30d === "number" ? " · last 30 days " + usd(ca.last30d) : ""}</div>`;
+        if (hasLimit) html += `<div class="aispend-bar" aria-hidden="true"><span style="width:${usedPct}%"></span></div><div class="aispend-sub">${usd(left)} left of ${usd(limit)} limit (${pct1(usedPct)}% used)</div>`;
+        if (typeof ca.creditBalance === "number") html += `<div class="aispend-api-line${balWarn ? " warn" : ""}">Credit balance ${usd(ca.creditBalance)}${balWarn ? " — running low" : ""}</div>`;
+        if (typeof ca.autoReload === "boolean") html += `<div class="aispend-sub">Auto-reload ${ca.autoReload ? "on" : "off"}</div>`;
+        html += `<div class="aispend-api-note">Actual API usage. The Claude receipts above are credit purchases, so the two differ.</div></div>`;
+      }
+      if (ga){
+        const paused = !!ga.creditsDepleted;
+        html += `<div class="aispend-tile${paused ? " low" : ""}"><div class="aispend-tile-top"><div class="aispend-label">Gemini API</div><span class="aispend-meta">${esc(stamp(ga.asOf))}</span></div><div class="aispend-sub">Google AI Studio · project Lobbyform · billing Lobbyform Billing · Tier 1</div>`;
+        if (typeof ga.cost28d === "number") html += `<div class="aispend-val">${usd(ga.cost28d)}</div><div class="aispend-sub">Last 28 days${ga.periodLabel ? " (" + esc(ga.periodLabel) + ")" : ""}</div>`;
+        if (paused) html += `<div class="aispend-api-alert">Credits depleted – service paused</div>`;
+        else if (typeof ga.creditsDepleted === "boolean") html += `<div class="aispend-api-line">Prepaid credits available</div>`;
+        if (typeof ga.spendCap === "number") html += `<div class="aispend-sub">Monthly spend cap ${usd(ga.spendCap)}</div>`;
+        html += `</div>`;
+      }
+      apiGrid.innerHTML = html;
+      const prodWrap = document.getElementById("aispend-max-products"), prodChart = document.getElementById("aispend-max-products-chart");
+      const prodAsof = document.getElementById("aispend-max-products-asof");
+      const products = cm && Array.isArray(cm.byProductWeek) ? cm.byProductWeek : [];
+      if (prodWrap && prodChart){
+        if (!products.length) prodWrap.hidden = true;
+        else {
+          prodWrap.hidden = false;
+          if (prodAsof) prodAsof.textContent = stamp(cm.asOf);
+          const max = Math.max(100, ...products.map(r => Number(r.pct) || 0));
+          prodChart.innerHTML = products.map(r => {
+            const other = /^other$/i.test(r.name || "") ? " other" : "";
+            const w = Math.max(0, Math.min(100, (Number(r.pct) / max) * 100));
+            return `<div class="aispend-botrow${other}"><div class="aispend-botname" title="${esc(r.name)}">${esc(r.name)}</div><div class="aispend-botbar" aria-hidden="true"><span style="width:${w}%"></span></div><div class="aispend-botpct">${pct1(Number(r.pct))}%</div></div>`;
+          }).join("");
+        }
+      }
+      const keysWrap = document.getElementById("aispend-keys"), keysChart = document.getElementById("aispend-keys-chart");
+      const keysAsof = document.getElementById("aispend-keys-asof"), keysNote = document.getElementById("aispend-keys-note");
+      const keys = ca && Array.isArray(ca.byKeyMTD) ? ca.byKeyMTD : [];
+      if (!keysWrap || !keysChart) return;
+      if (!keys.length){ keysWrap.hidden = true; return; }
+      keysWrap.hidden = false;
+      if (keysAsof) keysAsof.textContent = stamp(ca.asOf);
+      const token = keys.reduce((s, r) => s + (Number(r.usd) || 0), 0);
+      const pctShare = n => n >= 1 ? pct1(n) : Number(n.toFixed(2)).toLocaleString("en-US", { maximumFractionDigits: 2 });
+      keysChart.innerHTML = keys.map(r => {
+        const usdVal = Number(r.usd) || 0;
+        const share = token > 0 ? (usdVal / token) * 100 : 0;
+        const w = usdVal > 0 ? Math.max(0.7, Math.min(100, share)) : 0;
+        return `<div class="aispend-botrow"><div class="aispend-botname" title="${esc(r.name)}">${esc(r.name)}</div><div class="aispend-botbar" aria-hidden="true"><span style="width:${w}%"></span></div><div class="aispend-keyamt">${usd(usdVal)} · ${pctShare(share)}%</div></div>`;
+      }).join("");
+      const bits = ["One workspace (Default); split by API key."];
+      if (token) bits.push(`Token cost ${usd(token)}${typeof ca.webSearch === "number" ? " plus web search " + usd(ca.webSearch) : ""}${typeof ca.spendThisMonth === "number" ? "; console total " + usd(ca.spendThisMonth) : ""}.`);
+      bits.push("The breakdown can lag a few hours.");
+      if (keysNote) keysNote.textContent = bits.join(" ");
+    }
+    fetch("ai-spend.json?t=" + Date.now())
+      .then(r => { if (!r.ok) throw new Error("bad response"); return r.json(); })
+      .then(d => {
+        const cur = d.months[0], g = cur.grok, c = cur.claude;
+        const sub = x => x ? `${x.charges} charge${x.charges === 1 ? "" : "s"}` : "";
+        const total = (g ? g.total : 0) + (c ? c.total : 0);
+        const nCharges = (g ? g.charges : 0) + (c ? c.charges : 0);
+        meta.textContent = `${mname(cur.month, true)} · updated ${d.lastUpdated} ${d.timezone}`;
+        big.innerHTML =
+          tile("Grok", g ? usd(g.total) : "no receipts found", g ? sub(g) : "", "") +
+          tile("Claude", c ? usd(c.total) : "no receipts found", c ? sub(c) : "", "") +
+          tile("Combined", usd(total), `${nCharges} charge${nCharges === 1 ? "" : "s"}`, "total");
+        renderLeft(d, total);
+        botsUsage = d.usage || null;
+        renderBots();
+        renderApi(d.usage);
+        setInterval(tickCountdowns, 60000);
+        hist.innerHTML = d.months.slice(1).map(m => {
+          const gv = m.grok ? usd(m.grok.total) : "—", cv = m.claude ? usd(m.claude.total) : "—";
+          return `<span><b>${mname(m.month)}</b> Grok ${gv} · Claude ${cv}</span>`;
+        }).join("");
+      })
+      .catch(() => { meta.textContent = "AI spend unavailable"; });
+  })();
 </script>
 </body>
 </html>

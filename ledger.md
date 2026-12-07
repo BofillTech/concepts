@@ -6,6 +6,7 @@ Machine-readable structure history for the anti-sameness roll. **This file — n
 2. **Append immediately after every concept push, before starting the next build.** A concept without a ledger row is an incomplete delivery. In same-day batches, siblings already built count toward the last-3 filter.
 3. **Numbering:** next `#` = top row's `#` + 1. Never reuse or share a number.
 4. Newest first. Use `—` for unknown backfilled fields; never leave a field blank on a new row.
+5. **No search indexing.** Every HTML page for the concept, including nested pages and any 404 page, includes `<meta name="robots" content="noindex, nofollow">` in `<head>`. Keep it. Previews in this repo stay out of search engines.
 Columns: `# | slug | date | hero | section-order | grid | nav | motion | type-treatment | display-font | body-font | palette-key`
 ## Ledger
 | # | slug | date | hero | section-order | grid | nav | motion | type-treatment | display-font | body-font | palette-key |
