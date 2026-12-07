@@ -286,8 +286,16 @@ var ONE_PAGERS = [
   }
 ];
 
-/* Add a deck with { title, description, file, kind: 'PPTX' }. Leave empty to show “Coming soon”. */
-var PRESENTATIONS = [];
+/* Add a deck with { title, description, pdf, pptx, kind: 'PPTX' }. Leave empty to show “Coming soon”. */
+var PRESENTATIONS = [
+  {
+    title: 'QuillStay Product Introduction',
+    description: 'A 14-slide walkthrough of QuillStay — the PMS, booking engine, owner tools, and how a switch works.',
+    pdf: 'files/QuillStay-Product-Introduction.pdf',
+    pptx: 'files/QuillStay-Product-Introduction.pptx',
+    kind: 'PPTX'
+  }
+];
 
 function el(html) {
   var d = document.createElement('div');
@@ -317,15 +325,20 @@ function videoCard(v) {
 }
 
 function fileCard(item) {
-  var name = item.file.split('/').pop();
+  var actions;
+  if (item.pdf && item.pptx) {
+    actions = '<a class="btn btn-blue" href="' + item.pdf + '" target="_blank" rel="noopener">View PDF</a>' +
+      '<a class="btn btn-ghost" href="' + item.pptx + '" download>Download PowerPoint</a>';
+  } else {
+    var name = item.file.split('/').pop();
+    actions = '<a class="btn btn-blue" href="' + item.file + '" target="_blank" rel="noopener">View</a>' +
+      '<a class="btn btn-ghost" href="' + item.file + '" download="' + name + '">Download</a>';
+  }
   return el(
     '<article class="card file-card"><div class="card-body">' +
       '<div class="file-icon">' + (item.kind || 'FILE') + '</div>' +
       '<h3>' + item.title + '</h3><p>' + item.description + '</p>' +
-      '<div class="card-actions">' +
-        '<a class="btn btn-blue" href="' + item.file + '" target="_blank" rel="noopener">View</a>' +
-        '<a class="btn btn-ghost" href="' + item.file + '" download="' + name + '">Download</a>' +
-      '</div>' +
+      '<div class="card-actions">' + actions + '</div>' +
     '</div></article>'
   );
 }
