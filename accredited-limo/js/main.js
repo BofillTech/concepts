@@ -70,11 +70,121 @@
   document.querySelectorAll('.js-outbound-hv').forEach(function (a) {
     a.addEventListener('click', function () { track('outbound_hudson_valley'); });
   });
+  var FIELD_MESSAGES = {
+    service: 'Choose a service type.',
+    pickup: 'Enter a pickup address, airport, or venue.',
+    dropoff: 'Enter a drop-off address or airport.',
+    date: 'Choose a date.',
+    time: 'Choose a pickup time.',
+    passengers: 'Enter how many passengers.',
+    name: 'Enter your name.',
+    phone: 'Enter a phone number so dispatch can reach you.',
+    email: 'Enter an email address like name@example.com.',
+    event_date: 'Choose a date.',
+    guests: 'Enter how many guests.',
+    location: 'Enter the ceremony or reception location.'
+  };
+
+  function messageFor(el) {
+    if (el.validity.valueMissing) {
+      return FIELD_MESSAGES[el.name] || (el.tagName === 'SELECT' ? 'Choose an option.' : 'Fill in this field.');
+    }
+    if (el.validity.typeMismatch && el.type === 'email') {
+      return 'Enter an email address like name@example.com.';
+    }
+    if ((el.name === 'passengers' || el.name === 'guests') && (el.validity.rangeUnderflow || el.validity.badInput)) {
+      return 'Enter at least 1.';
+    }
+    if ((el.name === 'passengers' || el.name === 'guests') && el.validity.rangeOverflow) {
+      return 'Enter 500 or fewer.';
+    }
+    if (el.type === 'date' && el.validity.rangeUnderflow) {
+      return 'Choose today or a later date.';
+    }
+    return 'Check this field.';
+  }
+
+  function clearFieldError(el) {
+    if (!el || !el.setCustomValidity) { return; }
+    el.setCustomValidity('');
+    el.removeAttribute('aria-invalid');
+    el.classList.remove('is-invalid');
+    var err = el.id ? document.getElementById(el.id + '-error') : null;
+    if (err) { err.hidden = true; err.textContent = ''; }
+    if ('describedBase' in el.dataset) {
+      if (el.dataset.describedBase) { el.setAttribute('aria-describedby', el.dataset.describedBase); }
+      else { el.removeAttribute('aria-describedby'); }
+    }
+  }
+
+  function showFieldError(el) {
+    if (!el || !el.id || !el.setCustomValidity) { return; }
+    var msg = messageFor(el);
+    el.setCustomValidity(msg);
+    el.setAttribute('aria-invalid', 'true');
+    el.classList.add('is-invalid');
+    if (!('describedBase' in el.dataset)) {
+      el.dataset.describedBase = el.getAttribute('aria-describedby') || '';
+    }
+    var err = document.getElementById(el.id + '-error');
+    if (!err) {
+      err = document.createElement('span');
+      err.className = 'field__error';
+      err.id = el.id + '-error';
+      el.insertAdjacentElement('afterend', err);
+    }
+    err.hidden = false;
+    err.textContent = msg;
+    var base = el.dataset.describedBase;
+    el.setAttribute('aria-describedby', (base ? base + ' ' : '') + err.id);
+  }
+
+  function attachValidation(form) {
+    form.addEventListener('invalid', function (e) {
+      if (e.target && e.target.setCustomValidity) { showFieldError(e.target); }
+    }, true);
+    function maybeClear(e) {
+      var el = e.target;
+      if (!el || !el.classList || !el.classList.contains('is-invalid')) { return; }
+      el.setCustomValidity('');
+      if (el.checkValidity()) { clearFieldError(el); }
+    }
+    form.addEventListener('input', maybeClear);
+    form.addEventListener('change', maybeClear);
+  }
+
+  function validateForm(form) {
+    var firstInvalid = null;
+    form.querySelectorAll('input, select, textarea').forEach(function (el) {
+      if (el.type === 'hidden' || el.disabled || !el.willValidate) { return; }
+      el.setCustomValidity('');
+      if (!el.checkValidity()) {
+        if (!el.classList.contains('is-invalid')) { showFieldError(el); }
+        if (!firstInvalid) { firstInvalid = el; }
+      } else {
+        clearFieldError(el);
+      }
+    });
+    if (firstInvalid) {
+      var details = firstInvalid.closest('details');
+      if (details) { details.open = true; }
+      if (typeof firstInvalid.focus === 'function') { firstInvalid.focus(); }
+      return false;
+    }
+    return true;
+  }
+
   var quote = document.getElementById('quick-quote');
   if (quote) {
     var started = false;
     quote.addEventListener('focusin', function () { if (!started) { started = true; track('quote_start'); } });
-    quote.addEventListener('submit', function () { track('click_book', { source: 'hero_quote' }); });
+    /* With script: inline messages. Without script, native required checks still run. */
+    quote.setAttribute('novalidate', '');
+    attachValidation(quote);
+    quote.addEventListener('submit', function (e) {
+      if (!validateForm(quote)) { e.preventDefault(); return; }
+      track('click_book', { source: 'hero_quote' });
+    });
     var date = document.getElementById('q-date');
     if (date) {
       var d = new Date();
@@ -97,11 +207,20 @@
         if (v) { el.value = v; }
       });
     }
+    var details = form.querySelector('details.form__details');
+    if (details) {
+      var hasExtra = false;
+      details.querySelectorAll('input, textarea, select').forEach(function (el) {
+        if (String(el.value || '').trim()) { hasExtra = true; }
+      });
+      if (hasExtra) { details.open = true; }
+    }
     var begun = false;
     form.addEventListener('focusin', function () { if (!begun) { begun = true; track('form_start', { form: form.id }); } });
+    attachValidation(form);
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (form.reportValidity && !form.reportValidity()) { return; }
+      if (!validateForm(form)) { return; }
       track('form_submit_preview', { form: form.id });
       var note = form.querySelector('.js-form-notice');
       if (note) {

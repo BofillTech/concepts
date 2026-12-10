@@ -190,7 +190,7 @@
         
         <h1 class="hero__title" id="hero-title">Get an instant quote</h1>
         <p class="hero__lede">Tell us where and when. Dispatch replies with a price and confirms every detail.</p>
-        <div class="hero__ctas"><a class="btn btn--primary" href="#quote-form">Get an Instant Quote</a><a class="btn btn--ghost-light js-call" href="tel:+19147259444" data-number="914-725-9444">Call Dispatch 24/7</a></div>
+        <div class="hero__ctas"><a class="btn btn--primary" href="#quote-form">Get a Quote</a><a class="btn btn--ghost-light js-call" href="tel:+19147259444" data-number="914-725-9444">Call Dispatch 24/7</a></div>
         <p class="hero__phone">Dispatch answers 24/7: <a class="js-call" href="tel:+19147259444" data-number="914-725-9444">914-725-9444</a></p>
       </div>
       
@@ -201,24 +201,96 @@
     <div class="band__inner form-wrap">
       <form class="form js-preview-form" id="quote-form" action="#" method="post" aria-labelledby="quote-form-title" novalidate>
         <h2 class="form__title" id="quote-form-title">Request your quote</h2>
-        <p class="form__intro">Tell us about the trip. Dispatch replies with a price and confirms the details.</p>
+        <p class="form__intro">Pickup, drop-off, date, and how to reach you. Dispatch replies with a price.</p>
         <fieldset class="form__fieldset">
-          <legend class="form__legend">When and what</legend>
-          <div class="form__grid"><div class="field field--full"><label class="field__label" for="q-service">Service <span class="field__req" aria-hidden="true">*</span></label><select class="field__input" id="q-service" name="service" required data-prefill="service"><option value="">Select a service</option><option value="airport">Airport transfer</option><option value="corporate">Corporate or executive travel</option><option value="hourly">Hourly or as-directed</option><option value="aviation">Private aviation (FBO)</option><option value="roadshow">Roadshow</option><option value="group">Group transportation</option><option value="event">Gala or private event</option><option value="wedding">Wedding</option><option value="coach">Coach charter</option><option value="other">Something else</option></select></div><div class="field"><label class="field__label" for="q-date">Date <span class="field__req" aria-hidden="true">*</span></label><input class="field__input" id="q-date" name="date" type="date" required data-prefill="date"></div><div class="field"><label class="field__label" for="q-time">Pickup time <span class="field__req" aria-hidden="true">*</span></label><input class="field__input" id="q-time" name="time" type="time" required data-prefill="time" step="900"></div></div>
+          <legend class="form__legend">The trip</legend>
+          <div class="form__grid">
+            <div class="field field--full">
+              <label class="field__label" for="q-service">Service type <span class="field__req" aria-hidden="true">*</span></label>
+              <select class="field__input" id="q-service" name="service" required autocomplete="off" data-prefill="service">
+                <option value="">Select a service</option>
+                <option value="airport">Airport transfer</option>
+                <option value="corporate">Corporate or executive travel</option>
+                <option value="hourly">Hourly or as-directed</option>
+                <option value="aviation">Private aviation (FBO)</option>
+                <option value="roadshow">Roadshow</option>
+                <option value="group">Group transportation</option>
+                <option value="event">Gala or private event</option>
+                <option value="wedding">Wedding</option>
+                <option value="coach">Coach charter</option>
+                <option value="other">Something else</option>
+              </select>
+            </div>
+            <div class="field field--full">
+              <label class="field__label" for="q-pickup">Pickup <span class="field__req" aria-hidden="true">*</span></label>
+              <input class="field__input" id="q-pickup" name="pickup" type="text" autocomplete="section-pickup street-address" autocapitalize="words" spellcheck="false" required data-prefill="pickup" placeholder="Address, airport, FBO or venue">
+            </div>
+            <div class="field field--full">
+              <label class="field__label" for="q-dropoff">Drop-off <span class="field__req" aria-hidden="true">*</span></label>
+              <input class="field__input" id="q-dropoff" name="dropoff" type="text" autocomplete="section-dropoff street-address" autocapitalize="words" spellcheck="false" required data-prefill="dropoff" placeholder="Address, airport or venue">
+            </div>
+            <div class="field">
+              <label class="field__label" for="q-date">Date <span class="field__req" aria-hidden="true">*</span></label>
+              <input class="field__input" id="q-date" name="date" type="date" required data-prefill="date">
+            </div>
+            <div class="field">
+              <label class="field__label" for="q-time">Pickup time <span class="field__req" aria-hidden="true">*</span></label>
+              <input class="field__input" id="q-time" name="time" type="time" required data-prefill="time" step="900">
+            </div>
+            <div class="field">
+              <label class="field__label" for="q-pax">Passengers <span class="field__req" aria-hidden="true">*</span></label>
+              <input class="field__input" id="q-pax" name="passengers" type="number" required min="1" max="500" inputmode="numeric" autocomplete="off" placeholder="How many people">
+            </div>
+            <div class="field">
+              <label class="field__label" for="q-vehicle">Vehicle <span class="field__optional">(optional)</span></label>
+              <select class="field__input" id="q-vehicle" name="vehicle" autocomplete="off" data-prefill="vehicle">
+                <option value="">Select a vehicle</option>
+                <option value="sedan">Executive sedan (Volvo S90)</option>
+                <option value="suv">SUV (Lincoln Aviator or Chevrolet Suburban)</option>
+                <option value="sprinter">Mercedes-Benz Sprinter, up to 12</option>
+                <option value="limo-sprinter">Limo Sprinter, up to 12</option>
+                <option value="minibus-24">24-passenger minibus</option>
+                <option value="minibus-36">36-passenger minibus</option>
+                <option value="coach-40">40-passenger coach</option>
+                <option value="coach-56">56-passenger motor coach</option>
+                <option value="unsure">Not sure yet</option>
+              </select>
+            </div>
+          </div>
         </fieldset>
         <fieldset class="form__fieldset">
-          <legend class="form__legend">Where</legend>
-          <div class="form__grid"><div class="field field--full"><label class="field__label" for="q-pickup">Pickup address <span class="field__req" aria-hidden="true">*</span></label><input class="field__input" id="q-pickup" name="pickup" type="text" autocomplete="street-address" required data-prefill="pickup" aria-describedby="q-pickup-hint"><span class="field__hint" id="q-pickup-hint">Street address, airport, FBO or venue.</span></div><div class="field field--full"><label class="field__label" for="q-dropoff">Drop-off address or airport <span class="field__req" aria-hidden="true">*</span></label><input class="field__input" id="q-dropoff" name="dropoff" type="text" required data-prefill="dropoff"></div><div class="field"><label class="field__label" for="q-flight">Flight number</label><input class="field__input" id="q-flight" name="flight" type="text" aria-describedby="q-flight-hint"><span class="field__hint" id="q-flight-hint">For airport pickups, so we can track your flight.</span></div><div class="field"><label class="field__label" for="q-pax">Passengers <span class="field__req" aria-hidden="true">*</span></label><input class="field__input" id="q-pax" name="passengers" type="number" required min="1" max="500" inputmode="numeric"></div></div>
+          <legend class="form__legend">How to reach you</legend>
+          <div class="form__grid">
+            <div class="field">
+              <label class="field__label" for="q-name">Full name <span class="field__req" aria-hidden="true">*</span></label>
+              <input class="field__input" id="q-name" name="name" type="text" autocomplete="name" autocapitalize="words" required>
+            </div>
+            <div class="field">
+              <label class="field__label" for="q-phone">Phone <span class="field__req" aria-hidden="true">*</span></label>
+              <input class="field__input" id="q-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required>
+            </div>
+            <div class="field field--full">
+              <label class="field__label" for="q-email">Email <span class="field__req" aria-hidden="true">*</span></label>
+              <input class="field__input" id="q-email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required>
+            </div>
+          </div>
         </fieldset>
-        <fieldset class="form__fieldset">
-          <legend class="form__legend">Vehicle</legend>
-          <div class="form__grid"><div class="field field--full"><label class="field__label" for="q-vehicle">Vehicle</label><select class="field__input" id="q-vehicle" name="vehicle" data-prefill="vehicle"><option value="">Select a vehicle</option><option value="sedan">Executive sedan (Volvo S90)</option><option value="suv">SUV (Lincoln Aviator or Chevrolet Suburban)</option><option value="sprinter">Mercedes-Benz Sprinter, up to 12</option><option value="limo-sprinter">Limo Sprinter, up to 12</option><option value="minibus-24">24-passenger minibus</option><option value="minibus-36">36-passenger minibus</option><option value="coach-40">40-passenger coach</option><option value="coach-56">56-passenger motor coach</option><option value="unsure">Not sure yet</option></select></div></div>
-        </fieldset>
-        <fieldset class="form__fieldset">
-          <legend class="form__legend">Your details</legend>
-          <div class="form__grid"><div class="field"><label class="field__label" for="q-name">Full name <span class="field__req" aria-hidden="true">*</span></label><input class="field__input" id="q-name" name="name" type="text" autocomplete="name" required></div><div class="field"><label class="field__label" for="q-phone">Phone <span class="field__req" aria-hidden="true">*</span></label><input class="field__input" id="q-phone" name="phone" type="tel" autocomplete="tel" required></div><div class="field field--full"><label class="field__label" for="q-email">Email <span class="field__req" aria-hidden="true">*</span></label><input class="field__input" id="q-email" name="email" type="email" autocomplete="email" required></div><div class="field field--full"><label class="field__label" for="q-notes">Notes</label><textarea class="field__input field__input--area" id="q-notes" name="notes" rows="4" aria-describedby="q-notes-hint"></textarea><span class="field__hint" id="q-notes-hint">Return trip, extra stops, child seats, luggage or anything else.</span></div></div>
-        </fieldset>
-        <div class="form__actions"><button class="btn btn--primary" type="submit">Get My Quote</button><a class="btn btn--dark js-call" href="tel:+19147259444" data-number="914-725-9444">Or call 914-725-9444</a></div>
+        <details class="form__details">
+          <summary class="form__details-summary">Add details <span class="field__optional">(optional)</span></summary>
+          <div class="form__grid">
+            <div class="field">
+              <label class="field__label" for="q-flight">Flight number</label>
+              <input class="field__input" id="q-flight" name="flight" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" data-prefill="flight" placeholder="Example: AA 123" aria-describedby="q-flight-hint">
+              <span class="field__hint" id="q-flight-hint">For airport pickups, so we can track your flight.</span>
+            </div>
+            <div class="field field--full">
+              <label class="field__label" for="q-notes">Notes</label>
+              <textarea class="field__input field__input--area" id="q-notes" name="notes" rows="3" autocomplete="off" data-prefill="notes" aria-describedby="q-notes-hint"></textarea>
+              <span class="field__hint" id="q-notes-hint">Return trip, extra stops, child seats, luggage or anything else.</span>
+            </div>
+          </div>
+        </details>
+        <div class="form__actions"><button class="btn btn--primary" type="submit">Get a Quote</button><a class="btn btn--dark js-call" href="tel:+19147259444" data-number="914-725-9444">Or call 914-725-9444</a></div>
         <p class="form__fine">Fields marked <span class="field__req">*</span> are required. Need it confirmed right now? Call <a class="js-call" href="tel:+19147259444" data-number="914-725-9444">914-725-9444</a> or <a class="js-book" href="../reservation/">book online</a>.</p>
         <p class="form__notice js-form-notice" role="status" tabindex="-1" hidden></p>
       </form>
