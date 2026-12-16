@@ -15,23 +15,42 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
+      # Prefer Actions publishing so the classic branch deployer (full ~1GB tree)
+      # stops racing this workflow. Requires pages:write; harmless if already set.
+      - name: Prefer GitHub Actions as Pages source
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method PUT "repos/${{ github.repository }}/pages" \
+            -f build_type=workflow \
+            || echo "Could not set build_type=workflow (needs admin). Set it in Settings → Pages."
+
+      - name: Assemble lean Pages tree
+        run: python3 .github/scripts/prepare_pages_dist.py
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
-          path: '.'
+          path: pages-dist
+          include-hidden-files: true
 
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
+        with:
+          # Large static trees need headroom beyond the 10-minute default.
+          timeout: 900000
