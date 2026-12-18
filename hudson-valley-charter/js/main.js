@@ -117,7 +117,7 @@
     };
     var validStep = function (s) {
       var bad = Array.prototype.filter.call(s.querySelectorAll('input, select, textarea'), function (i) { return i.name !== 'website' && !check(i); });
-      if (bad.length) { bad[0].focus(); if (bad[0].reportValidity) bad[0].reportValidity(); return false; }
+      if (bad.length) { bad[0].focus(); return false; }
       return true;
     };
     steps.forEach(function (s, i) {
@@ -140,7 +140,7 @@
         var idx = Array.prototype.indexOf.call(form.querySelectorAll('.step'), st);
         form.querySelectorAll('.step').forEach(function (s, i) { s.classList.toggle('is-active', i === idx); });
       }
-      bad[0].focus(); if (bad[0].reportValidity) bad[0].reportValidity();
+      bad[0].focus();
     });
   });
 
