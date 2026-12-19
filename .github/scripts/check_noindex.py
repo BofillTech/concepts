@@ -84,6 +84,9 @@ def main() -> int:
     root = REPO_ROOT
     failures: list[str] = []
     files = html_files(root)
+    # quillstay/ is the public quillstay.com site and may be indexed.
+    # Every other folder is a client concept preview and still needs noindex, nofollow.
+    files = [f for f in files if f.relative_to(root).parts[:1] != ("quillstay",)]
     if not files:
         print("No HTML files found.", file=sys.stderr)
         return 1
