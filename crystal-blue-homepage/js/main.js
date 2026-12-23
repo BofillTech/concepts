@@ -12,8 +12,8 @@
       units: [{ u: '8–12', sf: 2748, type: 'Full build-out', use: 'Office or residential' }] },
     { id: 'royal-dane', name: 'Royal Dane Mall', short: 'Royal Dane Mall', addr: "Queen's Quarter", quarter: "Queen's Quarter", status: 'development', ll: [18.34152, -64.93198], dir: 'bottom', units: [] },
     { id: '21-drons', name: '21 Drons', short: '21 Drons', addr: '21 Dronningens Gade', quarter: "Queen's Quarter", status: 'development', ll: [18.34203, -64.93250], dir: 'top', units: [] },
-    { id: 'intl-plaza', name: 'International Plaza', short: 'International Plaza', addr: "Queen's Quarter waterfront", quarter: "Queen's Quarter", status: 'development', ll: [18.34118, -64.93252], dir: 'bottom', units: [] },
-    { id: 'palm-passage', name: 'Palm Passage', short: 'Palm Passage', addr: '24 Dronningens Gade', quarter: "Queen's Quarter", status: 'available', ll: [18.34164, -64.93282], dir: 'bottom',
+    { id: 'intl-plaza', photo: 'img/crystal_blue_operations_cm_caron_building_international_plaza.jpg', name: 'International Plaza', short: 'International Plaza', addr: "Queen's Quarter waterfront", quarter: "Queen's Quarter", status: 'development', ll: [18.34118, -64.93252], dir: 'bottom', units: [] },
+    { id: 'palm-passage', photo: 'img/crystal_blue_operations_palm_passage_24_dronningens_gade.jpg', name: 'Palm Passage', short: 'Palm Passage', addr: '24 Dronningens Gade', quarter: "Queen's Quarter", status: 'available', ll: [18.34164, -64.93282], dir: 'bottom',
       units: [
         { u: 'A2', sf: 1163, type: 'Turnkey', use: 'Retail' }, { u: 'A4/A5', sf: 750, type: 'Turnkey', use: 'Retail' },
         { u: 'A9-a', sf: 504, type: 'Partial build-out', use: 'Retail' }, { u: 'A10/A10a', sf: 1526, type: 'Turnkey', use: 'Retail' },
@@ -28,9 +28,9 @@
     { id: 'hibiscus', name: 'Hibiscus Alley', short: 'Hibiscus Alley', addr: '34/35 Dronningens Gade', quarter: "Queen's Quarter", status: 'leased', ll: [18.34182, -64.93408], dir: 'top', units: [] },
     { id: 'diamond', name: 'Diamond Center', short: 'Diamond Center', addr: '36 Dronningens Gade', quarter: "Queen's Quarter", status: 'leased', ll: [18.34222, -64.93432], dir: 'left', units: [] },
     { id: 'bakery', name: 'Bakery Square', short: 'Bakery Square', addr: '1, 2, 3 & 4 Wimmelskafts Gade', quarter: "Queen's Quarter", status: 'leased', ll: [18.34270, -64.93318], dir: 'top', units: [] },
-    { id: 'bernes', name: "Berne's Alley", short: "Berne's Alley", addr: '69 Kronprindsens Gade', quarter: 'Crown Prince Quarter', status: 'available', ll: [18.34262, -64.93598], dir: 'top',
+    { id: 'bernes', photo: 'img/crystal_blue_operations_bernes_alley_parking.jpg', name: "Berne's Alley", short: "Berne's Alley", addr: '69 Kronprindsens Gade', quarter: 'Crown Prince Quarter', status: 'available', ll: [18.34262, -64.93598], dir: 'top',
       units: [{ u: 'Various', sf: 0, type: 'Full build-out', use: 'Retail, restaurant & office', note: 'opens September', later: true }] },
-    { id: 'continental', name: 'Continental Building', short: 'Continental', addr: '48 Norre Gade', quarter: "Kongen's Quarter", status: 'leased', ll: [18.34252, -64.92985], dir: 'top', units: [] },
+    { id: 'continental', photo: 'img/crystal_blue_operations_continental_building_48_norre_gade.jpg', name: 'Continental Building', short: 'Continental', addr: '48 Norre Gade', quarter: "Kongen's Quarter", status: 'leased', ll: [18.34252, -64.92985], dir: 'top', units: [] },
     { id: 'bankhaus', name: 'Bankhaus', short: 'Bankhaus', addr: "Kongen's Quarter", quarter: "Kongen's Quarter", status: 'development', ll: [18.34228, -64.93040], dir: 'top', units: [] },
     { id: 'crown-house', name: 'Crown House', short: 'Crown House', addr: "Kongen's Quarter", quarter: "Kongen's Quarter", status: 'development', ll: [18.34282, -64.93062], dir: 'top', units: [] }
   ];
@@ -86,6 +86,7 @@
           : 'This building is fully leased today. Ask us to notify you when a space opens.')) + '</p>';
     detailEl.innerHTML =
       '<button class="detail__back js-detail-back" type="button">← All buildings</button>' +
+      (b.photo ? '<img class="detail__photo" src="' + esc(b.photo) + '" alt="' + esc(b.name) + '" width="640" height="360">' : '') +
       '<h3 class="detail__title">' + esc(b.name) + '</h3>' +
       '<p class="detail__addr">' + esc(b.addr) + ' · ' + esc(b.quarter) + '</p>' +
       '<p class="detail__status"><span class="pin pin--' + b.status + '" aria-hidden="true"></span>' + STATUS_LABEL[b.status] + '</p>' +
@@ -196,6 +197,10 @@
   }
 
   /* ---------- spaces grid ---------- */
+  function matchesUse(u, want) {
+    u = u.toLowerCase();
+    return u.indexOf(want.toLowerCase()) !== -1 || u === 'multiple use';
+  }
   var grid = document.querySelector('.js-space-grid');
   var spaces = [];
   BUILDINGS.forEach(function (b) { b.units.forEach(function (u) { spaces.push({ b: b, u: u }); }); });
@@ -226,10 +231,21 @@
       });
       grid.querySelectorAll('.space-card').forEach(function (card) {
         var show = use === 'all' ||
-          (use === 'Turnkey' ? card.getAttribute('data-type') === 'Turnkey' : card.getAttribute('data-use').indexOf(use) !== -1 ||
-            (use === 'Retail' && card.getAttribute('data-use') === 'Multiple use'));
+          (use === 'Turnkey' ? card.getAttribute('data-type') === 'Turnkey' : matchesUse(card.getAttribute('data-use'), use));
         card.classList.toggle('is-hidden', !show);
       });
+    });
+  });
+
+  /* ---------- space-type cards ---------- */
+  document.querySelectorAll('.js-type-count').forEach(function (el) {
+    var want = el.getAttribute('data-use');
+    el.textContent = String(spaces.filter(function (x) { return matchesUse(x.u.use, want); }).length);
+  });
+  document.querySelectorAll('.js-type-link').forEach(function (link) {
+    link.addEventListener('click', function () {
+      var btn = document.querySelector('.js-space-filter[data-use="' + link.getAttribute('data-use') + '"]');
+      if (btn) btn.click();
     });
   });
 
