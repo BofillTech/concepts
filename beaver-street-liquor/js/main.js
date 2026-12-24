@@ -69,6 +69,69 @@
     });
   });
 
+  // "Order delivery" menu: close on outside click or Escape
+  const orderMenus = Array.from(document.querySelectorAll('.order-menu'));
+  document.addEventListener('click', (e) => {
+    orderMenus.forEach((m) => { if (m.open && !m.contains(e.target)) m.open = false; });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    orderMenus.forEach((m) => {
+      if (m.open) { m.open = false; const s = m.querySelector('summary'); if (s) s.focus(); }
+    });
+  });
+
+  // Product list: category filter + search
+  const catalog = document.querySelector('.catalog');
+  if (catalog) {
+    const chips = Array.from(catalog.querySelectorAll('.filter-chip'));
+    const groups = Array.from(catalog.querySelectorAll('.product-group'));
+    const input = catalog.querySelector('[data-catalog-search]');
+    const status = catalog.querySelector('[data-catalog-status]');
+    const empty = catalog.querySelector('[data-catalog-empty]');
+    let current = 'all';
+
+    const apply = () => {
+      const q = (input ? input.value : '').trim().toLowerCase();
+      let shown = 0;
+      groups.forEach((g) => {
+        let inGroup = 0;
+        const catOk = current === 'all' || g.dataset.cat === current;
+        g.querySelectorAll('.product').forEach((p) => {
+          const ok = catOk && (!q || p.dataset.name.includes(q));
+          p.hidden = !ok;
+          if (ok) inGroup += 1;
+        });
+        g.hidden = inGroup === 0;
+        shown += inGroup;
+      });
+      if (empty) empty.hidden = shown !== 0;
+      if (status) {
+        const label = current === 'all' ? '' : ` in ${chips.find((c) => c.dataset.filter === current).textContent}`;
+        status.textContent = `Showing ${shown} product${shown === 1 ? '' : 's'}${label}${q ? ` matching \u201c${q}\u201d` : ''}`;
+      }
+    };
+
+    const choose = (cat) => {
+      current = chips.some((c) => c.dataset.filter === cat) ? cat : 'all';
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filter === current)));
+      apply();
+    };
+
+    chips.forEach((c) => c.addEventListener('click', () => {
+      choose(c.dataset.filter);
+      history.replaceState(null, '', current === 'all' ? location.pathname : `#cat-${current}`);
+    }));
+    if (input) input.addEventListener('input', apply);
+
+    const fromHash = () => {
+      const m = location.hash.match(/^#cat-([a-z]+)$/);
+      if (m) choose(m[1]);
+    };
+    window.addEventListener('hashchange', fromHash);
+    fromHash();
+  }
+
   const year = document.querySelector('[data-year]');
   if (year) year.textContent = String(new Date().getFullYear());
 })();
