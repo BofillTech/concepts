@@ -122,7 +122,8 @@
    (If a page's footer already has the link, nothing is added twice.) */
 (function () {
   var FOOTER_EXTRA = [
-    ['Resources', 'Training Course', '/training/', '/how-to-videos/']
+    ['Resources', 'Training Course', '/training/', '/how-to-videos/'],
+    ['Resources', 'Referral Program', '/referral-program/', '/support/']
   ];
   function run() {
     FOOTER_EXTRA.forEach(function (x) {
